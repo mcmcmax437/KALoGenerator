@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KALo Generator — картина из блоков</title>
+<style>
+:root{--bg:#f4f1ea;--panel:#fffdf9;--ink:#2b2622;--muted:#7a716a;--line:#e4ddd2;--accent:#9b5f2a;--accent2:#7a4519;--soft:#f3ebe0;--field:#fff;--hl:#efe2d0;--dash:#d3c6b4;--bar:#fbf6ef;--bad:#b3261e;--shadow:#0002;color-scheme:light}
+[data-theme=dark]{--bg:#181512;--panel:#221e1a;--ink:#ece4da;--muted:#a39787;--line:#3a332c;--accent:#c4864a;--accent2:#e3ad74;--soft:#2c2620;--field:#1b1815;--hl:#3b3024;--dash:#5a4c3d;--bar:#272119;--bad:#ff8a80;--shadow:#0008;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;font:12.5px/1.35 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--field);border:1px solid var(--line);border-radius:7px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;width:100%;padding:8px;font-weight:600}
+button.primary:hover{background:var(--accent2)}
+button.small{padding:3px 8px;font-size:12px}
+header{display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.logo{font-weight:700;font-size:15px;color:var(--accent2);cursor:default}
+button.ico{padding:3px 8px;font-size:15px;line-height:1.2}
+.sub{color:var(--muted)}
+.spacer{flex:1}
+.app{display:grid;grid-template-columns:minmax(230px,330px) minmax(280px,1fr) minmax(210px,300px);flex:1;min-height:0}
+aside{overflow:auto;background:var(--panel);padding:2px 10px 12px}
+aside.left{border-right:1px solid var(--line)}
+aside.right{border-left:1px solid var(--line)}
+details.sec{border-bottom:1px solid var(--line);padding:0 0 4px}
+details.sec:last-child{border-bottom:0}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent2);padding:7px 0 5px;user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:'▸';font-size:10px;color:var(--muted);transition:transform .15s}
+details.sec[open]>summary::before{transform:rotate(90deg)}
+details.sec>summary:hover{color:var(--accent)}
+.f{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:6px;margin:3px 0;color:var(--muted);font-size:12px}
+.f>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+label.f input:not([type=checkbox]),label.f select,.f>input[type=color]{margin-top:0}
+.f .chk{margin:0}
+.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.trio input{width:100%;min-width:0;padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
+.f>input[type=color]{width:100%;height:24px;padding:1px 2px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent2)}
+label{display:block;margin:4px 0;color:var(--muted);font-size:12px}
+label input:not([type=checkbox]),label select{display:block;width:100%;margin-top:2px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);padding:3px 5px}
+label input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+label input[type=color]{height:24px;padding:1px 2px}
+label.chk{display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-size:12px}
+label.chk input{accent-color:var(--accent)}
+output{color:var(--ink);font-weight:600}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.row3 label{margin:0}
+.hint{color:var(--muted);font-size:11px;margin-top:3px}
+.drop{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;border:2px dashed var(--dash);border-radius:8px;background:var(--soft);color:var(--accent2);cursor:pointer;padding:5px;margin:0}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--hl)}
+.drop img{max-width:100%;max-height:84px;border-radius:5px;display:block}
+.btns{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px}
+table.pal{width:100%;border-collapse:collapse}
+table.pal th{font-weight:500;color:var(--muted);font-size:11px;text-align:left;padding:2px}
+table.pal td{padding:2px}
+table.pal input[type=text],table.pal input[type=number]{width:100%;padding:3px 5px;border:1px solid var(--line);border-radius:5px;background:var(--field);color:var(--ink)}
+table.pal input[type=number]{width:54px}
+table.pal input[type=color]{width:30px;height:24px;padding:0 1px;border:1px solid var(--line);border-radius:5px;background:var(--field)}
+table.pal tr.off td:not(:first-child){opacity:.4}
+table.pal button{padding:1px 6px;border:0;background:none;color:var(--muted)}
+table.pal button:hover{color:var(--bad)}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.seg{display:inline-flex}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:7px 0 0 7px;margin-left:0}
+.seg button:last-child{border-radius:0 7px 7px 0}
+.zoom{display:flex;align-items:center;gap:6px;margin:0}
+.zoom input{width:100px;accent-color:var(--accent)}
+#zoomOut{min-width:38px;color:var(--muted)}
+.brushbar{display:flex;flex-wrap:wrap;gap:4px;padding:4px 10px;background:var(--bar);border-bottom:1px solid var(--line);align-items:center}
+.brushbar .bsw{width:26px;height:26px;border-radius:5px;border:2px solid #fff;box-shadow:0 0 0 1px #0003;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.brushbar .bsw.sel{box-shadow:0 0 0 2px var(--accent2)}
+#stage{flex:1;overflow:auto;position:relative;display:flex;padding:8px}
+#cv{margin:auto;display:block;box-shadow:0 2px 12px var(--shadow);border-radius:4px}
+#stage.brush #cv{cursor:crosshair}
+#empty{margin:auto;color:var(--muted);text-align:center;font-size:15px}
+#tip{position:fixed;pointer-events:none;background:#2b2622;color:#fff;padding:4px 8px;border-radius:6px;font-size:12px;display:none;z-index:9;white-space:nowrap}
+.status{padding:3px 10px;color:var(--muted);font-size:11px;border-top:1px solid var(--line);background:var(--panel);min-height:20px}
+.lg{display:grid;grid-template-columns:22px 18px 1fr auto;gap:6px;align-items:center;padding:2px 4px;border-radius:6px;cursor:pointer}
+.lg:hover{background:var(--soft)}
+.lg.on{background:var(--hl);outline:1px solid var(--accent)}
+.lg .sym{font-weight:700;text-align:center;color:var(--accent2)}
+.lg .sw{width:18px;height:18px;border-radius:4px;box-shadow:inset 0 0 0 1px #0002}
+.lg .nm small{display:block;color:var(--muted);font-size:10px}
+.lg .ct{font-variant-numeric:tabular-nums;text-align:right}
+.lg .ct .warn{display:block;color:var(--bad);font-size:10px}
+#totals{margin-top:6px;padding:6px 8px;line-height:1.5;background:var(--soft);border-radius:8px;font-size:12px}
+#totals .bad{color:var(--bad)}
+.exp{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#btnPrint{margin-top:6px}
+.modal{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 40px #0006;display:flex;flex-direction:column;max-width:100%;max-height:100%}
+.modal-head,.modal-foot{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.modal-head{border-bottom:1px solid var(--line)}
+.modal-foot{border-top:1px solid var(--line)}
+.modal-head label{display:flex;align-items:center;gap:6px;margin:0}
+.modal-head select{width:auto;display:inline-block;margin:0}
+.modal-foot button.primary{width:auto;padding:6px 16px}
+.crop-stage{padding:14px;display:flex;justify-content:center;align-items:center;background:var(--bg);min-height:200px}
+#cropCv{display:block;touch-action:none;cursor:crosshair}
+#print{display:none}
+@media print{
+  html,body{height:auto;background:#fff;display:block}
+  header,.app,#tip{display:none!important}
+  #print{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#print .page{break-after:page;page-break-after:always;font-family:system-ui,"Segoe UI",sans-serif;color:#000}
+#print .page:last-child{break-after:auto;page-break-after:auto}
+#print .ph{height:10mm;margin-bottom:2mm;display:flex;align-items:center;justify-content:space-between;font-size:9pt;gap:4mm}
+#print .ph b{font-size:14pt}
+#print .cal{display:flex;flex-direction:column;align-items:center;font-size:7pt}
+#print .cal i{display:block;width:50mm;height:2mm;border:0.3mm solid #000;border-top:0}
+#print h1{font-size:18pt;margin:0 0 3mm}
+#print h2{font-size:12pt;margin:5mm 0 2mm}
+#print .ov{display:block;max-width:100%;max-height:120mm;margin:0 auto;border:0.2mm solid #999}
+#print table{border-collapse:collapse;font-size:9pt}
+#print td,#print th{border:0.2mm solid #999;padding:1mm 2mm}
+#print .sw{display:inline-block;width:6mm;height:4mm;border:0.2mm solid #666;vertical-align:middle}
+#print .map{border-collapse:collapse}
+#print .map td{width:12mm;height:9mm;text-align:center;font-weight:700}
+#print .legend{columns:2;column-gap:6mm}
+#print .legend table{width:100%}
+</style>
+<style id="pageStyle"></style>
+<script>/* тема до отрисовки — без мигания */try{const t=localStorage.getItem('kalo.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header>
+  <div class="logo" title="Фото → пиксели → схема для картины из деревянных блоков">▦ KALo Generator</div>
+  <div class="spacer"></div>
+  <button id="btnTheme" class="ico" title="Тема">🌙</button>
+  <button id="btnOpenProj" class="ico" title="Открыть проект (.json)">📂</button>
+  <button id="btnSaveProj" class="ico" title="Сохранить проект (.json): настройки, фото, правки">💾</button>
+  <input type="file" id="projFile" accept=".json,application/json" hidden>
+</header>
+
+<div class="app">
+<aside class="left">
+  <details class="sec" data-sec="photo" open>
+    <summary>Фото</summary>
+    <label class="drop" id="drop" title="Нажмите, перетащите файл или вставьте Ctrl+V"><input type="file" id="file" accept="image/*" hidden><span id="dropText">📷 Перетащите фото или нажмите</span></label>
+    <div class="btns" id="cropBtns" hidden><button class="small" id="btnCrop" title="Обрезать фото рамкой">✂ Обрезать</button><button class="small" id="btnCropReset" title="Убрать обрезку">✕ Обрезка</button></div>
+    <div class="hint" id="imgInfo"></div>
+  </details>
+
+  <details class="sec" data-sec="board" open>
+    <summary>Доска</summary>
+    <label class="f"><span>Ширина <output data-out="board.cols"></output></span><input type="range" data-k="board.cols" min="4" max="300" title="Детализация: сколько блоков в ширину"></label>
+    <div class="f"><span>Ш × В, мм</span><div class="trio">
+      <input type="number" data-k="board.cols" min="4" max="300" title="Ширина, блоков">
+      <input type="number" data-k="board.rows" min="4" max="300" title="Высота, блоков">
+      <input type="number" data-k="board.cubeMm" min="3" max="100" step="0.5" title="Размер блока, мм (для расчёта размера картины)">
+    </div></div>
+    <label class="chk" title="Высота считается по пропорциям фото (или обрезки)"><input type="checkbox" data-k="board.lockAspect"> Пропорции фото</label>
+    <div class="hint" id="boardInfo"></div>
+  </details>
+
+  <details class="sec" data-sec="colors" open>
+    <summary>Цвета</summary>
+    <label class="f"><span>Источник</span><select data-k="color.mode" title="Подобрать краски по фото или взять свою палитру">
+      <option value="auto">По фото</option><option value="palette">Моя палитра</option></select></label>
+    <label class="f" data-show="auto"><span>Цветов <output data-out="color.autoColors"></output></span><input type="range" min="2" max="40" data-k="color.autoColors"></label>
+    <label class="f" data-show="palette"><span>Макс. <output data-out="color.maxColors"></output></span><input type="range" min="2" max="64" data-k="color.maxColors"></label>
+    <div class="f" data-show="auto"><label class="chk" title="Один из цветов — некрашеное дерево"><input type="checkbox" data-k="color.includeWood"> Дерево</label><input type="color" data-k="color.woodHex" data-showwood title="Цвет натурального дерева"></div>
+    <label class="f"><span>Дизеринг</span><select data-k="color.dither" title="Смешивание соседних цветов для плавных переходов">
+      <option value="none">Нет</option><option value="fs">Флойд–Стейнберг</option></select></label>
+    <label class="f" data-showdither><span>Сила <output data-out="color.ditherStrength"></output>%</span><input type="range" min="10" max="100" data-k="color.ditherStrength"></label>
+    <label class="f"><span>Метрика</span><select data-k="color.metric" title="Как сравнивать цвета">
+      <option value="ciede2000">CIEDE2000</option><option value="cie76">CIE76</option><option value="rgb">RGB</option></select></label>
+  </details>
+
+  <details class="sec" data-sec="palette" data-show="palette" open>
+    <summary>Палитра</summary>
+    <table class="pal">
+      <thead><tr><th></th><th></th><th>Название</th><th title="На сколько блоков хватит (пусто = без ограничений)">Есть</th><th></th></tr></thead>
+      <tbody id="palBody"></tbody>
+    </table>
+    <div class="btns">
+      <button class="small" id="palAdd" title="Добавить цвет">＋</button>
+      <button class="small" id="palAll" title="Включить все">все</button>
+      <button class="small" id="palNone" title="Выключить все">ни одного</button>
+      <button class="small" id="palReset" title="Палитра по умолчанию">↺</button>
+      <button class="small" id="palExport" title="Экспорт палитры (.json)">⤓</button>
+      <button class="small" id="palImport" title="Импорт палитры (.json)">⤒</button>
+      <input type="file" id="palFile" accept=".json,application/json" hidden>
+    </div>
+  </details>
+
+  <details class="sec" data-sec="rot" open>
+    <summary title="Верх блока скошен; поворот = где высокая сторона. На схеме — жирная черта">Повороты</summary>
+    <label class="f"><span>Режим</span><select data-k="rot.mode">
+      <option value="relief" title="Высокая сторона к светлому">По рельефу</option>
+      <option value="light" title="Скос усиливает свет и тень">Подсветка</option>
+      <option value="same">В одну сторону</option>
+      <option value="checker">Шахматка</option>
+      <option value="stripes">Полосы</option>
+      <option value="diagonal">Диагональ</option>
+      <option value="radial">От центра</option>
+      <option value="random">Случайно</option>
+    </select></label>
+    <label class="f" data-showrot="relief same checker stripes diagonal"><span>Направление</span><select data-k="rot.dir" data-num title="Где высокая сторона">
+      <option value="0">↑ сверху</option><option value="1">→ справа</option><option value="2">↓ снизу</option><option value="3">← слева</option></select></label>
+    <label class="f" data-showrot="relief light"><span>Порог <output data-out="rot.threshold"></output></span><input type="range" min="0" max="100" data-k="rot.threshold"></label>
+    <label class="f" data-showrot="relief light same checker stripes diagonal radial" title="Доля блоков со случайным поворотом 0/90/180/270°"><span>Случайно <output data-out="rot.randomness"></output>%</span><input type="range" min="0" max="100" data-k="rot.randomness"></label>
+    <div class="btns">
+      <button class="small" id="btnShuffle" data-showrandom title="Новый случайный расклад">🎲 Перемешать</button>
+      <label class="chk" title="Развернуть все на 180°"><input type="checkbox" data-k="rot.invert"> 180°</label>
+    </div>
+  </details>
+
+  <details class="sec" data-sec="frame">
+    <summary>Кадр</summary>
+    <label class="f"><span>Вписать</span><select data-k="image.fit">
+      <option value="cover" title="Обрезать края">Заполнить</option><option value="contain" title="Поля цветом фона">Целиком</option><option value="stretch">Растянуть</option></select></label>
+    <label class="f"><span>Зум <output data-out="image.zoom"></output>%</span><input type="range" min="100" max="400" data-k="image.zoom"></label>
+    <label class="f"><span>Сдвиг X <output data-out="image.offsetX"></output></span><input type="range" min="-100" max="100" data-k="image.offsetX"></label>
+    <label class="f"><span>Сдвиг Y <output data-out="image.offsetY"></output></span><input type="range" min="-100" max="100" data-k="image.offsetY"></label>
+    <label class="f"><span>Фон</span><input type="color" data-k="image.bg" title="Цвет полей и прозрачных участков"></label>
+  </details>
+
+  <details class="sec" data-sec="adjust">
+    <summary>Коррекция</summary>
+    <label class="f"><span>Яркость <output data-out="adjust.brightness"></output></span><input type="range" min="-100" max="100" data-k="adjust.brightness"></label>
+    <label class="f"><span>Контраст <output data-out="adjust.contrast"></output></span><input type="range" min="-100" max="100" data-k="adjust.contrast"></label>
+    <label class="f"><span>Насыщ. <output data-out="adjust.saturation"></output></span><input type="range" min="-100" max="100" data-k="adjust.saturation"></label>
+    <div class="btns"><button class="small" id="btnAdjReset">↺ Сбросить</button></div>
+  </details>
+
+  <details class="sec" data-sec="block">
+    <summary title="Модель блока для превью (по фото: 20×20 мм, стороны ~20 и ~12 мм)">Модель блока</summary>
+    <div class="f"><span>Выс./низ., мм</span><div class="trio" style="grid-template-columns:1fr 1fr">
+      <input type="number" data-k="block.highMm" min="1" max="100" step="0.5" title="Высокая сторона, мм">
+      <input type="number" data-k="block.lowMm" min="0" max="100" step="0.5" title="Низкая сторона, мм">
+    </div></div>
+    <label class="f"><span>Обзор <output data-out="block.tilt"></output></span><input type="range" min="0" max="60" data-k="block.tilt" title="0 — строго сверху"></label>
+    <label class="f"><span>Свет</span><select data-k="block.light"><option value="top">Сверху</option><option value="left">Слева</option><option value="right">Справа</option></select></label>
+    <label class="f"><span>Текстура <output data-out="block.grain"></output>%</span><input type="range" min="0" max="100" data-k="block.grain"></label>
+  </details>
+</aside>
+
+<main>
+  <div class="toolbar">
+    <div class="seg" id="viewSeg">
+      <button data-view="cubes" class="on" title="3D-превью из блоков">Блоки</button>
+      <button data-view="scheme" title="Номера цветов; жирная черта — высокая сторона блока">Схема</button>
+      <button data-view="original" title="Исходный кадр с сеткой">Фото</button>
+    </div>
+    <label class="zoom" title="Масштаб (влево до упора — по экрану)">🔍 <input type="range" id="zoom" min="0" max="60" value="0"><span id="zoomOut">авто</span></label>
+    <div class="spacer"></div>
+    <button id="btnBrush" class="ico" title="Кисть: клик/протяжка — закрасить или повернуть, Shift+клик — взять, правый клик — повернуть на 90°">🖌</button>
+    <button id="btnUndo" class="ico" title="Отменить (Ctrl+Z)">↶</button>
+    <button id="btnClearEdits" class="ico" title="Сбросить ручные правки">⟲</button>
+  </div>
+  <div class="brushbar" id="brushBar" hidden></div>
+  <div id="stage"><canvas id="cv"></canvas><div id="empty">📷 Перетащите фото сюда</div></div>
+  <div class="status" id="status"></div>
+</main>
+
+<aside class="right">
+  <details class="sec" data-sec="legend" open>
+    <summary title="Клик по цвету — подсветить его блоки">Легенда</summary>
+    <div id="legend"></div>
+    <div id="totals"></div>
+  </details>
+  <details class="sec" id="printSec" data-sec="print" open>
+    <summary>Печать</summary>
+    <label class="f"><span>Бумага</span><select data-k="print.paper"><option value="A4">A4</option><option value="A3">A3</option></select></label>
+    <label class="chk"><input type="checkbox" data-k="print.fill"> Заливка</label>
+    <label class="chk"><input type="checkbox" data-k="print.symbols"> Номера</label>
+    <div class="hint" id="printInfo"></div>
+    <button class="primary" id="btnPrint" title="Масштаб печати 100%, проверьте отрезок 50 мм">🖨 Трафарет 1:1</button>
+  </details>
+  <details class="sec" data-sec="export" open>
+    <summary>Экспорт</summary>
+    <div class="exp">
+      <button id="expCubes" title="Картинка превью из блоков">PNG блоки</button>
+      <button id="expScheme" title="Схема с номерами и поворотами">PNG схема</button>
+      <button id="expCsv" title="Сетка: номер цвета + стрелка поворота">CSV</button>
+      <button id="expJson" title="Сетка цветов и поворотов">JSON</button>
+    </div>
+  </details>
+</aside>
+</div>
+
+<div class="modal" id="cropModal" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <b>✂ Обрезка фото</b>
+      <div class="spacer"></div>
+      <label>Пропорции
+        <select id="cropRatio">
+          <option value="free">Свободно</option>
+          <option value="board">Как доска сейчас</option>
+          <option value="1">1 : 1</option>
+          <option value="1.3333">4 : 3</option>
+          <option value="0.75">3 : 4</option>
+          <option value="1.7778">16 : 9</option>
+          <option value="0.5625">9 : 16</option>
+          <option value="1.5">3 : 2</option>
+          <option value="0.6667">2 : 3</option>
+        </select>
+      </label>
+    </div>
+    <div class="crop-stage"><canvas id="cropCv"></canvas></div>
+    <div class="modal-foot">
+      <span class="hint" id="cropInfo" style="margin:0"></span>
+      <div class="spacer"></div>
+      <button id="cropAll">Всё фото</button>
+      <button id="cropCancel">Отмена</button>
+      <button class="primary" id="cropApply">Применить</button>
+    </div>
+  </div>
+</div>
+<div id="tip"></div>
+<div id="print"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   КОНФИГУРАЦИЯ ПО УМОЛЧАНИЮ (описана в config.md — держать в синхроне)
+   ===================================================================== */
+const CONFIG = {
+  defaults: {
+    board:  { cols: 40, rows: 40, cubeMm: 20, lockAspect: true },
+    image:  { fit: 'cover', zoom: 100, offsetX: 0, offsetY: 0, bg: '#ffffff', crop: null },   // crop: {x,y,w,h} в долях фото или null
+    adjust: { brightness: 0, contrast: 0, saturation: 0 },
+    color:  { mode: 'auto', maxColors: 12, autoColors: 12, includeWood: true, woodHex: '#e3c99a', dither: 'none', ditherStrength: 80, metric: 'ciede2000' },
+    rot:    { mode: 'relief', dir: 0, threshold: 30, invert: false, randomness: 0, seed: 1 },   // randomness: % блоков со случайным поворотом
+    // Модель блока по фото заказчика: основание 20×20 мм (board.cubeMm), высокая сторона ~20 мм, низкая ~12 мм.
+    block:  { highMm: 20, lowMm: 12, tilt: 30, light: 'top', grain: 30 },
+    print:  { paper: 'A4', fill: true, symbols: true, marginMm: 10, labelMm: 7 },
+  },
+  features: { print: false },   // печать трафарета пока отключена по просьбе заказчика
+  palette: [
+    { id: 'p01', name: 'Белый',            hex: '#f5f3ee' },
+    { id: 'p02', name: 'Берёза (натур.)',  hex: '#e4cba3' },
+    { id: 'p03', name: 'Бук (натур.)',     hex: '#d2a273' },
+    { id: 'p04', name: 'Дуб',              hex: '#b38350' },
+    { id: 'p05', name: 'Орех',             hex: '#7a5233' },
+    { id: 'p06', name: 'Венге',            hex: '#3f2a1f' },
+    { id: 'p07', name: 'Чёрный',           hex: '#1d1b1a' },
+    { id: 'p08', name: 'Серый',            hex: '#8d8b87' },
+    { id: 'p09', name: 'Красный',          hex: '#c1302b' },
+    { id: 'p10', name: 'Оранжевый',        hex: '#e07b28' },
+    { id: 'p11', name: 'Жёлтый',           hex: '#efc534' },
+    { id: 'p12', name: 'Салатовый',        hex: '#9cc43e' },
+    { id: 'p13', name: 'Зелёный',          hex: '#3f8f3a' },
+    { id: 'p14', name: 'Тёмно-зелёный',    hex: '#22553a' },
+    { id: 'p15', name: 'Голубой',          hex: '#62acd9' },
+    { id: 'p16', name: 'Синий',            hex: '#24508f' },
+    { id: 'p17', name: 'Фиолетовый',       hex: '#6b3f8c' },
+    { id: 'p18', name: 'Розовый',          hex: '#e58aa8' },
+  ],
+  limits: { minCells: 4, maxCells: 300 },
+  papers: { A4: [210, 297], A3: [297, 420] },
+  storageKey: 'kalo.v2',
+  imageKey: 'kalo.v2.image',
+};
+
+/* ===================== утилиты ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const clone = o => JSON.parse(JSON.stringify(o));
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const getP = (o, p) => p.split('.').reduce((a, k) => a == null ? a : a[k], o);
+function setP(o, p, v) { const ks = p.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]]; a[ks[ks.length - 1]] = v; }
+function deepMerge(t, s) {
+  for (const k in s) {
+    if (!(k in t)) continue;
+    if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k]) && typeof t[k] === 'object') deepMerge(t[k], s[k]);
+    else if (typeof s[k] === typeof t[k] || k === 'crop') t[k] = s[k];   // crop может быть null или объектом
+  }
+  return t;
+}
+let uidN = 0;
+const newId = () => 'u' + Date.now().toString(36) + (uidN++).toString(36);
+function hexToRgb(h) { h = String(h).replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+const rgbToHex = (r, g, b) => '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+function download(name, data, type) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: type || 'application/octet-stream' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const baseName = () => (imgName || 'kartina').replace(/\.[^.]+$/, '').replace(/[^\wа-яё\-]+/gi, '_');
+
+/* ===================== цвет: sRGB → Lab, CIEDE2000 ===================== */
+const LIN = new Float64Array(256);
+for (let i = 0; i < 256; i++) { const c = i / 255; LIN[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+function rgbToLab(r, g, b) {
+  const R = LIN[r | 0], G = LIN[g | 0], B = LIN[b | 0];
+  const x = (R * 0.4124564 + G * 0.3575761 + B * 0.1804375) / 0.95047;
+  const y = (R * 0.2126729 + G * 0.7151522 + B * 0.0721750);
+  const z = (R * 0.0193339 + G * 0.1191920 + B * 0.9503041) / 1.08883;
+  const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  const fx = f(x), fy = f(y), fz = f(z);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+const P25_7 = 6103515625, RAD = Math.PI / 180;
+function de2000(L1, a1, b1, L2, a2, b2) {
+  const C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2), Cb7 = Math.pow((C1 + C2) / 2, 7);
+  const G = 0.5 * (1 - Math.sqrt(Cb7 / (Cb7 + P25_7)));
+  const a1p = a1 * (1 + G), a2p = a2 * (1 + G);
+  const C1p = Math.hypot(a1p, b1), C2p = Math.hypot(a2p, b2);
+  let h1p = Math.atan2(b1, a1p); if (h1p < 0) h1p += 2 * Math.PI;
+  let h2p = Math.atan2(b2, a2p); if (h2p < 0) h2p += 2 * Math.PI;
+  const dLp = L2 - L1, dCp = C2p - C1p, zero = C1p * C2p === 0;
+  let dhp = 0;
+  if (!zero) { dhp = h2p - h1p; if (dhp > Math.PI) dhp -= 2 * Math.PI; else if (dhp < -Math.PI) dhp += 2 * Math.PI; }
+  const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin(dhp / 2);
+  const Lbp = (L1 + L2) / 2, Cbp = (C1p + C2p) / 2;
+  let hbp = h1p + h2p;
+  if (!zero) { if (Math.abs(h1p - h2p) > Math.PI) hbp += hbp < 2 * Math.PI ? 2 * Math.PI : -2 * Math.PI; hbp /= 2; }
+  const T = 1 - 0.17 * Math.cos(hbp - 30 * RAD) + 0.24 * Math.cos(2 * hbp) + 0.32 * Math.cos(3 * hbp + 6 * RAD) - 0.20 * Math.cos(4 * hbp - 63 * RAD);
+  const dTh = 30 * RAD * Math.exp(-Math.pow((hbp / RAD - 275) / 25, 2));
+  const Cbp7 = Math.pow(Cbp, 7), Rc = 2 * Math.sqrt(Cbp7 / (Cbp7 + P25_7));
+  const l50 = (Lbp - 50) * (Lbp - 50);
+  const Sl = 1 + 0.015 * l50 / Math.sqrt(20 + l50), Sc = 1 + 0.045 * Cbp, Sh = 1 + 0.015 * Cbp * T;
+  const Rt = -Math.sin(2 * dTh) * Rc;
+  const l = dLp / Sl, c = dCp / Sc, h = dHp / Sh;
+  return Math.sqrt(l * l + c * c + h * h + Rt * c * h);
+}
+function makeColor(p, order) {
+  const [r, g, b] = hexToRgb(p.hex);
+  return { id: p.id, name: p.name, hex: rgbToHex(r, g, b), r, g, b, lab: rgbToLab(r, g, b), stock: p.stock ?? null, order };
+}
+
+/* ===================== состояние ===================== */
+let S, palette;                 // настройки и палитра блоков
+let img = null, imgName = '', imgDataUrl = '';
+let base = null;                // результат автоматической обработки
+let result = null;              // base + ручные правки
+let overrides = new Map();      // индекс клетки → id цвета
+let rotOverrides = new Map();   // индекс клетки → поворот 0..3
+let undoStack = [];
+const ui = { view: 'cubes', zoom: 0, highlight: null, brush: false, brushMode: 'color', brushColor: null, brushRot: 0, geom: null, painting: false };
+
+/* Поворот блока = где у него ВЫСОКАЯ сторона: 0 сверху, 1 справа, 2 снизу, 3 слева. */
+const ROT_NAMES = ['сверху', 'справа', 'снизу', 'слева'];
+const ROT_ARROWS = ['↑', '→', '↓', '←'];
+function hash32(i) { let x = Math.imul(i + 1, 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return x >>> 0; }
+function computeRot(px, W, H, pal, grid, rs) {
+  const n = W * H, rot = new Uint8Array(n), L = new Float32Array(n), dir = (+rs.dir) & 3, seed = (rs.seed | 0) || 1;
+  const share = clamp(+rs.randomness || 0, 0, 100) / 100;   // доля блоков со случайным поворотом поверх режима
+  for (let i = 0; i < n; i++) L[i] = rgbToLab(clamp(Math.round(px[i * 3]), 0, 255), clamp(Math.round(px[i * 3 + 1]), 0, 255), clamp(Math.round(px[i * 3 + 2]), 0, 255))[0];
+  const Lat = (x, y) => L[clamp(y, 0, H - 1) * W + clamp(x, 0, W - 1)];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; let r = dir;
+    switch (rs.mode) {
+      case 'same': r = dir; break;
+      case 'checker': r = (x + y) % 2 ? (dir + 2) % 4 : dir; break;
+      case 'stripes': r = y % 2 ? (dir + 2) % 4 : dir; break;
+      case 'diagonal': r = (x + y + dir) % 4; break;
+      case 'random': r = hash32(i + seed * 7919) & 3; break;
+      case 'radial': { const dx = x - (W - 1) / 2, dy = y - (H - 1) / 2; r = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 3 : 1) : (dy > 0 ? 0 : 2); break; }
+      case 'light': {   // свет сверху: скос к свету (высокая снизу) светлее, от света (высокая сверху) темнее
+        const res = L[i] - pal[grid[i]].lab[0], t = rs.threshold / 5;
+        r = res > t ? 2 : res < -t ? 0 : ((x + y) % 2 ? 1 : 3); break;
+      }
+      default: {        // relief: яркость = высота, высокая сторона блока — к более светлому соседу
+        const gx = (Lat(x + 1, y - 1) + 2 * Lat(x + 1, y) + Lat(x + 1, y + 1) - Lat(x - 1, y - 1) - 2 * Lat(x - 1, y) - Lat(x - 1, y + 1)) / 4;
+        const gy = (Lat(x - 1, y + 1) + 2 * Lat(x, y + 1) + Lat(x + 1, y + 1) - Lat(x - 1, y - 1) - 2 * Lat(x, y - 1) - Lat(x + 1, y - 1)) / 4;
+        if (Math.hypot(gx, gy) < rs.threshold / 10) r = dir;
+        else r = Math.abs(gx) >= Math.abs(gy) ? (gx > 0 ? 1 : 3) : (gy > 0 ? 2 : 0);
+      }
+    }
+    if (rs.invert) r = (r + 2) % 4;
+    // случайный поворот на 0/90/180/270° для выбранной доли блоков (свой «бросок» для выбора и для угла)
+    if (share > 0 && rs.mode !== 'random' && (hash32(i * 2 + seed * 104729) / 4294967296) < share) r = hash32(i * 2 + 1 + seed * 104729) & 3;
+    rot[i] = r;
+  }
+  return rot;
+}
+
+/* Примерное русское название цвета — чтобы было понятно, какую краску искать. */
+function colorName(r, g, b) {
+  const R = r / 255, G = g / 255, B = b / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 2, d = mx - mn;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0; if (d) { h = mx === R ? ((G - B) / d) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4; h *= 60; if (h < 0) h += 360; }
+  if (s < 0.12 || d < 0.06) return l > 0.9 ? 'белый' : l > 0.7 ? 'светло-серый' : l > 0.45 ? 'серый' : l > 0.18 ? 'тёмно-серый' : 'чёрный';
+  let name;
+  if (h < 15 || h >= 340) name = l > 0.7 ? 'розовый' : l < 0.3 ? 'бордовый' : 'красный';
+  else if (h < 40) name = (s < 0.65 && l > 0.65) ? 'бежевый' : (l < 0.45 || s < 0.35) ? 'коричневый' : l > 0.75 ? 'персиковый' : 'оранжевый';
+  else if (h < 68) name = l < 0.35 ? 'оливковый' : (s < 0.5 && l > 0.65) ? 'кремовый' : 'жёлтый';
+  else if (h < 160) name = 'зелёный';
+  else if (h < 195) name = 'бирюзовый';
+  else if (h < 250) name = l > 0.6 ? 'голубой' : 'синий';
+  else if (h < 290) name = 'фиолетовый';
+  else name = l > 0.65 ? 'розовый' : 'малиновый';
+  if (['бежевый', 'кремовый', 'персиковый', 'розовый', 'голубой', 'бордовый', 'коричневый', 'оливковый'].includes(name)) return name;
+  return (l > 0.72 ? 'светло-' : l < 0.28 ? 'тёмно-' : '') + name;
+}
+
+function defaultPalette() { return CONFIG.palette.map(p => ({ ...p, on: true, stock: null })); }
+function loadState() {
+  S = clone(CONFIG.defaults); palette = defaultPalette();
+  try {
+    const raw = JSON.parse(localStorage.getItem(CONFIG.storageKey) || 'null');
+    if (raw) { if (raw.settings) deepMerge(S, raw.settings); if (Array.isArray(raw.palette) && raw.palette.length) palette = sanitizePalette(raw.palette); }
+  } catch (e) { /* повреждённое хранилище — берём умолчания */ }
+}
+function sanitizePalette(arr) {
+  return arr.filter(p => p && p.hex).map(p => ({ id: String(p.id || newId()), name: String(p.name || p.hex), hex: rgbToHex(...hexToRgb(p.hex)), on: p.on !== false, stock: Number.isFinite(+p.stock) && p.stock !== null && p.stock !== '' ? Math.max(0, Math.round(+p.stock)) : null }));
+}
+function saveState() { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify({ settings: S, palette })); } catch (e) {} }
+
+/* ===================== обработка изображения ===================== */
+// Рисует фото на канвас W*k × H*k с учётом кадра, затем усредняет блоки k×k → цвет клетки.
+function sampleImage(image, W, H, st) {
+  const k = clamp(Math.ceil(1200 / Math.max(W, H)), 1, 32);
+  const cw = W * k, ch = H * k;
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = st.bg; g.fillRect(0, 0, cw, ch);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  const { sx: cx, sy: cy, sw: iw, sh: ih } = cropRect(image);   // работаем только с обрезанной частью фото
+  let sx, sy;
+  if (st.fit === 'stretch') { sx = cw / iw; sy = ch / ih; }
+  else { const s = st.fit === 'contain' ? Math.min(cw / iw, ch / ih) : Math.max(cw / iw, ch / ih); sx = sy = s; }
+  const z = st.zoom / 100, dw = iw * sx * z, dh = ih * sy * z;
+  const dx = -(dw - cw) / 2 * (1 + st.offsetX / 100), dy = -(dh - ch) / 2 * (1 + st.offsetY / 100);
+  g.drawImage(image, cx, cy, iw, ih, dx, dy, dw, dh);
+  const d = g.getImageData(0, 0, cw, ch).data;
+  const px = new Float32Array(W * H * 3), kk = k * k;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let r = 0, gg = 0, b = 0;
+    for (let yy = 0; yy < k; yy++) { let o = ((y * k + yy) * cw + x * k) * 4; for (let xx = 0; xx < k; xx++, o += 4) { r += d[o]; gg += d[o + 1]; b += d[o + 2]; } }
+    const j = (y * W + x) * 3; px[j] = r / kk; px[j + 1] = gg / kk; px[j + 2] = b / kk;
+  }
+  return { px, src: c };
+}
+// Прямоугольник обрезки в пикселях фото (весь кадр, если обрезки нет).
+function cropRect(image) {
+  const iw = image.naturalWidth || image.width, ih = image.naturalHeight || image.height, c = S.image.crop;
+  if (!c || !(c.w > 0) || !(c.h > 0)) return { sx: 0, sy: 0, sw: iw, sh: ih };
+  const sx = clamp(c.x, 0, 1) * iw, sy = clamp(c.y, 0, 1) * ih;
+  return { sx, sy, sw: Math.max(1, Math.min(iw - sx, c.w * iw)), sh: Math.max(1, Math.min(ih - sy, c.h * ih)) };
+}
+function adjust(px, a) {
+  if (!a.brightness && !a.contrast && !a.saturation) return;
+  const br = a.brightness * 2.55, c = a.contrast * 2.55, f = (259 * (c + 255)) / (255 * (259 - c)), s = 1 + a.saturation / 100;
+  for (let j = 0; j < px.length; j += 3) {
+    let r = f * (px[j] + br - 128) + 128, g = f * (px[j + 1] + br - 128) + 128, b = f * (px[j + 2] + br - 128) + 128;
+    const l = 0.299 * r + 0.587 * g + 0.114 * b;
+    px[j] = clamp(l + (r - l) * s, 0, 255); px[j + 1] = clamp(l + (g - l) * s, 0, 255); px[j + 2] = clamp(l + (b - l) * s, 0, 255);
+  }
+}
+// Сопоставление каждой клетки ближайшему цвету палитры (опционально — дизеринг Флойда–Стейнберга, змейкой).
+function quantize(px, W, H, pal, cs) {
+  const n = W * H, out = new Int16Array(n), cache = new Map(), m = cs.metric;
+  const near = (r, g, b) => {
+    r = clamp(Math.round(r), 0, 255); g = clamp(Math.round(g), 0, 255); b = clamp(Math.round(b), 0, 255);
+    const key = (r << 16) | (g << 8) | b; const hit = cache.get(key); if (hit !== undefined) return hit;
+    let best = 0, bd = Infinity;
+    if (m === 'rgb') {
+      for (let i = 0; i < pal.length; i++) { const p = pal[i], rm = (r + p.r) / 2, dr = r - p.r, dg = g - p.g, db = b - p.b;
+        const d = (2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db; if (d < bd) { bd = d; best = i; } }
+    } else {
+      const [L, A, B] = rgbToLab(r, g, b);
+      for (let i = 0; i < pal.length; i++) { const q = pal[i].lab;
+        const d = m === 'cie76' ? (L - q[0]) ** 2 + (A - q[1]) ** 2 + (B - q[2]) ** 2 : de2000(L, A, B, q[0], q[1], q[2]); if (d < bd) { bd = d; best = i; } }
+    }
+    cache.set(key, best); return best;
+  };
+  if (cs.dither !== 'fs') { for (let i = 0; i < n; i++) out[i] = near(px[i * 3], px[i * 3 + 1], px[i * 3 + 2]); return out; }
+  const buf = Float32Array.from(px), k = cs.ditherStrength / 100;
+  const add = (x, y, er, eg, eb, w) => { if (x < 0 || x >= W || y >= H) return; const j = (y * W + x) * 3; buf[j] += er * w; buf[j + 1] += eg * w; buf[j + 2] += eb * w; };
+  for (let y = 0; y < H; y++) {
+    const ltr = y % 2 === 0, d = ltr ? 1 : -1;
+    for (let xi = 0; xi < W; xi++) {
+      const x = ltr ? xi : W - 1 - xi, i = y * W + x, j = i * 3;
+      const r = clamp(buf[j], 0, 255), g = clamp(buf[j + 1], 0, 255), b = clamp(buf[j + 2], 0, 255);
+      const c = near(r, g, b); out[i] = c; const p = pal[c];
+      const er = (r - p.r) * k, eg = (g - p.g) * k, eb = (b - p.b) * k;
+      add(x + d, y, er, eg, eb, 7 / 16); add(x - d, y + 1, er, eg, eb, 3 / 16); add(x, y + 1, er, eg, eb, 5 / 16); add(x + d, y + 1, er, eg, eb, 1 / 16);
+    }
+  }
+  return out;
+}
+// Автоподбор палитры: k-means++ в пространстве Lab.
+function kmeans(px, K) {
+  const n = px.length / 3, step = Math.max(1, Math.floor(n / 20000)), pts = [], rgb = [];
+  for (let i = 0; i < n; i += step) { const r = Math.round(px[i * 3]), g = Math.round(px[i * 3 + 1]), b = Math.round(px[i * 3 + 2]); pts.push(rgbToLab(r, g, b)); rgb.push([r, g, b]); }
+  const m = pts.length; K = Math.min(K, m);
+  let seed = 1234567; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+  const cen = [pts[Math.floor(rnd() * m)].slice()], md = new Float64Array(m).fill(Infinity);
+  while (cen.length < K) {
+    let sum = 0; const last = cen[cen.length - 1];
+    for (let i = 0; i < m; i++) { const d = d2(pts[i], last); if (d < md[i]) md[i] = d; sum += md[i]; }
+    if (sum === 0) break;
+    let t = rnd() * sum, i = 0; for (; i < m - 1; i++) { t -= md[i]; if (t <= 0) break; }
+    cen.push(pts[i].slice());
+  }
+  const asg = new Int32Array(m);
+  for (let it = 0; it < 16; it++) {
+    let moved = 0;
+    for (let i = 0; i < m; i++) { let best = 0, bd = Infinity; for (let c = 0; c < cen.length; c++) { const d = d2(pts[i], cen[c]); if (d < bd) { bd = d; best = c; } } if (asg[i] !== best) { asg[i] = best; moved++; } }
+    const acc = cen.map(() => [0, 0, 0, 0]);
+    for (let i = 0; i < m; i++) { const a = acc[asg[i]]; a[0] += pts[i][0]; a[1] += pts[i][1]; a[2] += pts[i][2]; a[3]++; }
+    acc.forEach((a, c) => { if (a[3]) cen[c] = [a[0] / a[3], a[1] / a[3], a[2] / a[3]]; });
+    if (!moved && it) break;
+  }
+  const acc = cen.map(() => [0, 0, 0, 0]);
+  for (let i = 0; i < m; i++) { const a = acc[asg[i]]; a[0] += rgb[i][0]; a[1] += rgb[i][1]; a[2] += rgb[i][2]; a[3]++; }
+  const cols = acc.filter(a => a[3]).map(a => { const r = Math.round(a[0] / a[3]), g = Math.round(a[1] / a[3]), b = Math.round(a[2] / a[3]); return { r, g, b, lab: rgbToLab(r, g, b) }; });
+  cols.sort((a, b) => b.lab[0] - a.lab[0]);
+  return cols.map((c, i) => ({ ...c, id: 'auto' + i, name: colorName(c.r, c.g, c.b), hex: rgbToHex(c.r, c.g, c.b), stock: null, order: i }));
+}
+function countGrid(grid, k) { const c = new Int32Array(k); for (let i = 0; i < grid.length; i++) c[grid[i]]++; return c; }
+function compact(grid, pal) {
+  const cnt = countGrid(grid, pal.length), map = new Int16Array(pal.length).fill(-1), np = [];
+  pal.forEach((p, i) => { if (cnt[i]) { map[i] = np.length; np.push(p); } });
+  if (np.length === pal.length) return { grid, pal };
+  const g = new Int16Array(grid.length); for (let i = 0; i < grid.length; i++) g[i] = map[grid[i]];
+  return { grid: g, pal: np };
+}
+
+let lastWH = '';
+function compute() {
+  if (!img) { base = result = null; refreshAll(); return; }
+  const t0 = performance.now();
+  const W = clamp(Math.round(S.board.cols) || 40, CONFIG.limits.minCells, CONFIG.limits.maxCells);
+  const H = clamp(Math.round(S.board.rows) || 40, CONFIG.limits.minCells, CONFIG.limits.maxCells);
+  if (lastWH && lastWH !== W + 'x' + H) { overrides.clear(); rotOverrides.clear(); undoStack = []; }
+  lastWH = W + 'x' + H;
+  const { px, src } = sampleImage(img, W, H, S.image);
+  adjust(px, S.adjust);
+  let pal;
+  if (S.color.mode === 'auto') {
+    const wood = S.color.includeWood, K = clamp(S.color.autoColors, 2, 40);
+    pal = kmeans(px, Math.max(1, K - (wood ? 1 : 0)));
+    if (wood) pal.unshift({ ...makeColor({ id: 'wood', name: 'натуральное дерево (без краски)', hex: S.color.woodHex }, -1) });
+  } else {
+    pal = palette.map((p, i) => p.on ? makeColor(p, i) : null).filter(Boolean);
+    if (!pal.length) { base = result = null; refreshAll(); setStatus('Включите хотя бы один цвет в палитре блоков.'); return; }
+  }
+  let grid = quantize(px, W, H, pal, S.color);
+  ({ grid, pal } = compact(grid, pal));
+  if (S.color.mode === 'palette') {
+    const max = clamp(S.color.maxColors, 2, 64);
+    while (pal.length > max) {           // убираем самый редкий цвет и пересчитываем
+      const cnt = countGrid(grid, pal.length); let mi = 0;
+      for (let i = 1; i < pal.length; i++) if (cnt[i] < cnt[mi]) mi = i;
+      pal = pal.filter((_, i) => i !== mi);
+      grid = quantize(px, W, H, pal, S.color);
+      ({ grid, pal } = compact(grid, pal));
+    }
+  }
+  base = { W, H, colors: pal, grid, src, px };
+  base.rot = computeRot(px, W, H, pal, grid, S.rot);
+  finalize();
+  refreshAll();
+  setStatus(`${W} × ${H} = ${W * H} блоков · ${result.colors.length} цветов · обработано за ${Math.round(performance.now() - t0)} мс`);
+}
+function brushCandidates() {
+  if (!base) return [];
+  if (S.color.mode === 'auto') return base.colors;
+  return palette.map((p, i) => p.on ? makeColor(p, i) : null).filter(Boolean);
+}
+// Накладывает ручные правки, считает количество, назначает номера цветов.
+function finalize() {
+  if (!base) { result = null; return; }
+  const { W, H } = base, n = W * H, cand = new Map();
+  base.colors.forEach(c => cand.set(c.id, c));
+  brushCandidates().forEach(c => { if (!cand.has(c.id)) cand.set(c.id, c); });
+  const cell = new Array(n);
+  for (let i = 0; i < n; i++) cell[i] = base.colors[base.grid[i]];
+  for (const [i, id] of overrides) { const c = cand.get(id); if (c && i < n) cell[i] = c; }
+  const used = new Map();
+  for (const c of cell) used.set(c.id, c);
+  const colors = [...used.values()].sort((a, b) => a.order - b.order).map((c, i) => ({ ...c, sym: String(i + 1), count: 0 }));
+  const idx = new Map(colors.map((c, i) => [c.id, i]));
+  const grid = new Int16Array(n);
+  for (let i = 0; i < n; i++) { const k = idx.get(cell[i].id); grid[i] = k; colors[k].count++; }
+  const rot = Uint8Array.from(base.rot);
+  for (const [i, r] of rotOverrides) if (i < n) rot[i] = r & 3;
+  result = { W, H, colors, grid, rot, src: base.src };
+  if (ui.highlight && !idx.has(ui.highlight)) ui.highlight = null;
+}
+
+/* ===================== отрисовка ===================== */
+const textOn = c => c.lab[0] > 58 ? '#1a1a1a' : '#ffffff';
+
+/* ---------- 3D-модель блока ----------
+   Блок: квадратное основание B×B мм, верх — наклонная плоскость от высокой стороны (Hh) к низкой (Hl).
+   Рисуем косоугольной проекцией: точка (x, y, z) → экран (x + z·kx, y − z·ky), т.е. смотрим чуть снизу-слева,
+   поэтому видны стенки-«ступеньки», обращённые вниз и влево. Свет — ламбертовский, направление настраивается. */
+const MODEL_MIN_CELL = 6;   // меньше — рисуем упрощённо (плоские клетки)
+const LIGHTS = { top: [0, -0.55, 0.83], left: [-0.5, -0.45, 0.74], right: [0.5, -0.45, 0.74] };
+const isModel = (view, cell) => view === 'cubes' && cell >= MODEL_MIN_CELL;
+function modelGeom(cell) {
+  const b = S.block, B = Math.max(1, S.board.cubeMm || 20), s = cell / B, ky = clamp(b.tilt, 0, 60) / 100, kx = ky * 0.5;
+  const Hh = Math.max(b.highMm, b.lowMm, 0.1), Hl = Math.max(0, Math.min(b.highMm, b.lowMm));
+  return { B, s, kx, ky, Hh, Hl, extraX: Hh * s * kx, extraY: Hh * s * ky, perCellX: Hh / B * kx, perCellY: Hh / B * ky };
+}
+let grainCache = null;
+function grainTiles() {   // процедурные волокна сосны: [0] — вдоль y, [1] — вдоль x; по 4 варианта
+  if (grainCache) return grainCache;
+  const T = 48, tiles = [[], []];
+  for (let o = 0; o < 2; o++) for (let v = 0; v < 4; v++) {
+    const c = document.createElement('canvas'); c.width = c.height = T; const g = c.getContext('2d');
+    let seed = (v + 1) * 9973 + o * 31; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const lines = 6 + Math.floor(rnd() * 5);
+    for (let k = 0; k < lines; k++) {
+      const p = rnd() * T, ph = rnd() * 6, amp = 0.5 + rnd() * 1.5;
+      g.strokeStyle = `rgba(110,65,25,${(0.25 + rnd() * 0.5).toFixed(2)})`; g.lineWidth = 0.6 + rnd() * 1.8; g.beginPath();
+      for (let t = 0; t <= T; t += 3) { const q = p + Math.sin(t / T * 3 + ph) * amp; if (o === 0) { t ? g.lineTo(q, t) : g.moveTo(q, t); } else { t ? g.lineTo(t, q) : g.moveTo(t, q); } }
+      g.stroke();
+    }
+    tiles[o].push(c);
+  }
+  return (grainCache = tiles);
+}
+function renderModel(ctx, R, o) {
+  const { cell, margin } = o, dpr = o.dpr || 1, { W, H, grid, colors, rot } = R, G = modelGeom(cell), { s, kx, ky, Hh, Hl, B } = G;
+  const ox = margin, oy = margin + G.extraY, tw = W * cell + 2 * margin + G.extraX, th = H * cell + 2 * margin + G.extraY;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#5b3e27'; ctx.fillRect(0, 0, tw, th);
+  const P = (px, py, z) => [ox + px * cell + z * s * kx, oy + py * cell - z * s * ky];
+  // высоты углов [СЗ, СВ, ЮЗ, ЮВ] для каждого поворота (где высокая сторона: 0 сверху, 1 справа, 2 снизу, 3 слева)
+  const CH = [[Hh, Hh, Hl, Hl], [Hl, Hh, Hl, Hh], [Hl, Hl, Hh, Hh], [Hh, Hl, Hh, Hl]];
+  const L = LIGHTS[S.block.light] || LIGHTS.top, g = (Hh - Hl) / B, amb = 0.5, dif = 0.5, flat = amb + dif * L[2];
+  const lam = n => (amb + dif * Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / Math.hypot(n[0], n[1], n[2]))) / flat;
+  const topF = [lam([0, g, 1]), lam([-g, 0, 1]), lam([0, -g, 1]), lam([g, 0, 1])], southF = lam([0, 1, 0]) * 0.85, westF = lam([-1, 0, 0]) * 0.92;
+  const shade = (c, f) => { const k = f >= 1 ? v => v + (255 - v) * Math.min(1, f - 1) : v => v * f; return `rgb(${k(c.r) | 0},${k(c.g) | 0},${k(c.b) | 0})`; };
+  const pal = colors.map(c => ({ top: topF.map(f => shade(c, f)), s: shade(c, southF), w: shade(c, westF), wood: c.id === 'wood' }));
+  const tiles = S.block.grain > 0 && cell >= 10 ? grainTiles() : null, ga = S.block.grain / 100;
+  const hl = o.highlight ? colors.findIndex(c => c.id === o.highlight) : -1, DIM = '#2e2117';
+  const quad = (a, b, c, d, fill) => { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
+  // порядок: ряды сверху вниз, в ряду справа налево — ближние к зрителю (снизу-слева) рисуются позже
+  for (let y = 0; y < H; y++) for (let x = W - 1; x >= 0; x--) {
+    const i = y * W + x, ci = grid[i], r = rot[i], h = CH[r], p = pal[ci], dim = hl >= 0 && ci !== hl;
+    // левая стенка: от верха блока до верха соседа слева (или до доски)
+    const wn = x > 0 ? CH[rot[i - 1]] : null, bnw = wn ? Math.min(h[0], wn[1]) : 0, bsw = wn ? Math.min(h[2], wn[3]) : 0;
+    if (h[0] - bnw > 0.01 || h[2] - bsw > 0.01) quad(P(x, y, h[0]), P(x, y + 1, h[2]), P(x, y + 1, bsw), P(x, y, bnw), dim ? DIM : p.w);
+    // нижняя стенка: от верха блока до верха соседа снизу (или до доски)
+    const sn = y < H - 1 ? CH[rot[i + W]] : null, b0 = sn ? Math.min(h[2], sn[0]) : 0, b1 = sn ? Math.min(h[3], sn[1]) : 0;
+    if (h[2] - b0 > 0.01 || h[3] - b1 > 0.01) quad(P(x, y + 1, h[2]), P(x + 1, y + 1, h[3]), P(x + 1, y + 1, b1), P(x, y + 1, b0), dim ? DIM : p.s);
+    // верхняя скошенная грань: плоскость → аффинное отображение единичного квадрата
+    const a = P(x, y, h[0]), b = P(x + 1, y, h[1]), c = P(x, y + 1, h[2]);
+    ctx.setTransform(dpr * (b[0] - a[0]), dpr * (b[1] - a[1]), dpr * (c[0] - a[0]), dpr * (c[1] - a[1]), dpr * a[0], dpr * a[1]);
+    ctx.fillStyle = p.top[r]; ctx.fillRect(0, 0, 1, 1);
+    if (tiles) { ctx.globalAlpha = Math.min(1, ga * (p.wood ? 1.6 : 0.7)); ctx.drawImage(tiles[r % 2][hash32(i) & 3], 0, 0, 1, 1); ctx.globalAlpha = 1; }
+    if (cell >= 10) { ctx.lineWidth = 0.035; ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.strokeRect(0, 0, 1, 1); }   // шов между блоками
+    if (dim) { ctx.fillStyle = 'rgba(40,28,18,.8)'; ctx.fillRect(0, 0, 1, 1); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+}
+
+function renderTo(ctx, R, o) {
+  if (isModel(o.view, o.cell) && R.rot) { renderModel(ctx, R, o); return; }
+  const { cell, margin, view } = o, { W, H, grid, colors } = R, gw = W * cell, gh = H * cell;
+  const tw = gw + margin * 2, th = gh + margin * 2, hl = o.highlight ? colors.findIndex(c => c.id === o.highlight) : -1;
+  if (view === 'cubes') {
+    ctx.fillStyle = '#5b3e27'; ctx.fillRect(0, 0, tw, th);
+    ctx.fillStyle = '#3a2717'; ctx.fillRect(margin - 1, margin - 1, gw + 2, gh + 2);
+    // Блоки вплотную, верх скошен. Свет сверху: градиент от высокой стороны (светлее) к низкой (темнее),
+    // плюс общий тон грани в зависимости от того, смотрит ли скос к свету.
+    const gap = cell >= 10 ? 1 : 0, s = cell - gap, rot = R.rot;
+    const sh = v => v >= 0 ? `rgba(255,255,255,${v.toFixed(3)})` : `rgba(0,0,0,${(-v).toFixed(3)})`;
+    const grads = [0, 1, 2, 3].map(r => {
+      const e = [[0, 0, 0, s], [s, 0, 0, 0], [0, s, 0, 0], [0, 0, s, 0]][r];
+      const g = ctx.createLinearGradient(e[0], e[1], e[2], e[3]), f = r === 2 ? 0.12 : r === 0 ? -0.12 : 0;
+      g.addColorStop(0, sh(f + 0.14)); g.addColorStop(1, sh(f - 0.16)); return g;
+    });
+    const t = Math.max(1, cell * 0.06);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, c = colors[grid[i]], X = margin + x * cell, Y = margin + y * cell;
+      ctx.fillStyle = c.hex; ctx.fillRect(X, Y, s, s);
+      if (cell >= 4) {
+        const r = rot[i];
+        ctx.translate(X, Y); ctx.fillStyle = grads[r]; ctx.fillRect(0, 0, s, s);
+        if (cell >= 8) {   // тень у низкой стороны — ступенька к соседу
+          ctx.fillStyle = 'rgba(0,0,0,.32)';
+          if (r === 0) ctx.fillRect(0, s - t, s, t); else if (r === 2) ctx.fillRect(0, 0, s, t); else if (r === 1) ctx.fillRect(0, 0, t, s); else ctx.fillRect(s - t, 0, t, s);
+        }
+        ctx.translate(-X, -Y);
+      }
+    }
+  } else {
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, tw, th);
+    if (view === 'original') ctx.drawImage(R.src, margin, margin, gw, gh);
+    else for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { ctx.fillStyle = colors[grid[y * W + x]].hex; ctx.fillRect(margin + x * cell, margin + y * cell, cell, cell); }
+    if (view === 'scheme' && cell >= 5 && R.rot) {   // жирная черта = высокая сторона блока
+      const t = Math.max(2, Math.round(cell * 0.15));
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x, c = colors[grid[i]], X = margin + x * cell, Y = margin + y * cell, r = R.rot[i];
+        ctx.fillStyle = c.lab[0] > 45 ? 'rgba(0,0,0,.7)' : 'rgba(255,255,255,.85)';
+        if (r === 0) ctx.fillRect(X, Y, cell, t); else if (r === 1) ctx.fillRect(X + cell - t, Y, t, cell); else if (r === 2) ctx.fillRect(X, Y + cell - t, cell, t); else ctx.fillRect(X, Y, t, cell);
+      }
+    }
+    if (view === 'scheme' && cell >= 11) {
+      ctx.font = `600 ${Math.floor(cell * (cell >= 18 ? 0.45 : 0.5))}px system-ui,Segoe UI,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = colors[grid[y * W + x]]; ctx.fillStyle = textOn(c); ctx.fillText(c.sym, margin + x * cell + cell / 2, margin + y * cell + cell / 2 + 0.5); }
+    }
+    if (cell >= 4) {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x++) if (x % 10) { ctx.moveTo(margin + x * cell + .5, margin); ctx.lineTo(margin + x * cell + .5, margin + gh); }
+      for (let y = 0; y <= H; y++) if (y % 10) { ctx.moveTo(margin, margin + y * cell + .5); ctx.lineTo(margin + gw, margin + y * cell + .5); }
+      ctx.strokeStyle = view === 'original' ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 10) { ctx.moveTo(margin + x * cell, margin); ctx.lineTo(margin + x * cell, margin + gh); }
+    for (let y = 0; y <= H; y += 10) { ctx.moveTo(margin, margin + y * cell); ctx.lineTo(margin + gw, margin + y * cell); }
+    ctx.rect(margin, margin, gw, gh);
+    ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineWidth = 1.5; ctx.stroke();
+    if (margin >= 18) {   // координаты: колонки слева направо, ряды сверху вниз, с 1
+      const step = cell >= 18 ? 1 : cell >= 8 ? 5 : 10;
+      ctx.fillStyle = '#555'; ctx.font = `${Math.min(11, Math.max(8, cell * 0.55))}px system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let x = 0; x < W; x++) if (x === 0 || (x + 1) % step === 0) { ctx.fillText(x + 1, margin + x * cell + cell / 2, margin / 2); ctx.fillText(x + 1, margin + x * cell + cell / 2, margin + gh + margin / 2); }
+      for (let y = 0; y < H; y++) if (y === 0 || (y + 1) % step === 0) { ctx.fillText(y + 1, margin / 2, margin + y * cell + cell / 2); ctx.fillText(y + 1, margin + gw + margin / 2, margin + y * cell + cell / 2); }
+    }
+  }
+  if (hl >= 0) {   // подсветка выбранного цвета
+    ctx.fillStyle = view === 'cubes' ? 'rgba(40,28,18,.78)' : 'rgba(255,255,255,.82)';
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (grid[y * W + x] !== hl) ctx.fillRect(margin + x * cell, margin + y * cell, cell, cell);
+  }
+}
+function draw() {
+  const cv = $('#cv'), st = $('#stage');
+  if (!result) { cv.style.display = 'none'; $('#empty').style.display = ''; ui.geom = null; return; }
+  cv.style.display = ''; $('#empty').style.display = 'none';
+  const { W, H } = result, margin = ui.view === 'cubes' ? 14 : 26;
+  const g0 = ui.view === 'cubes' ? modelGeom(10) : { perCellX: 0, perCellY: 0 };   // доля «выступа» на клетку
+  const cell = ui.zoom > 0 ? ui.zoom : Math.max(2, Math.floor(Math.min((st.clientWidth - 2 * margin - 24) / (W + g0.perCellX), (st.clientHeight - 2 * margin - 24) / (H + g0.perCellY))));
+  const G = isModel(ui.view, cell) ? modelGeom(cell) : null;
+  const w = Math.ceil(W * cell + 2 * margin + (G ? G.extraX : 0)), h = Math.ceil(H * cell + 2 * margin + (G ? G.extraY : 0)), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  renderTo(ctx, result, { cell, margin, view: ui.view, highlight: ui.highlight, dpr });
+  // начало сетки для мыши: на модели — по средней высоте блока
+  const zm = G ? (G.Hh + G.Hl) / 2 : 0;
+  ui.geom = { cell, ox: margin + (G ? zm * G.s * G.kx : 0), oy: margin + (G ? G.extraY - zm * G.s * G.ky : 0) };
+  $('#zoomOut').textContent = ui.zoom > 0 ? ui.zoom + ' px' : 'авто';
+}
+
+/* ===================== легенда, информация ===================== */
+function renderLegend() {
+  const el = $('#legend'), tot = $('#totals');
+  if (!result) { el.innerHTML = '<div class="hint">—</div>'; tot.innerHTML = ''; return; }
+  const short = [];
+  el.innerHTML = result.colors.map(c => {
+    const lack = c.stock != null && c.count > c.stock ? c.count - c.stock : 0;
+    if (lack) short.push(`№${c.sym} −${lack}`);
+    return `<div class="lg${ui.highlight === c.id ? ' on' : ''}" data-id="${esc(c.id)}"><span class="sym">${c.sym}</span><span class="sw" style="background:${c.hex}"></span><span class="nm" title="${esc(c.name)} · ${c.hex}${c.stock != null ? ' · есть ' + c.stock : ''}">${esc(c.name)}<small>${c.hex}</small></span><span class="ct">${c.count}${lack ? `<span class="warn">−${lack}</span>` : ''}</span></div>`;
+  }).join('');
+  const { W, H } = result, mm = S.board.cubeMm, rc = [0, 0, 0, 0];
+  for (const r of result.rot) rc[r]++;
+  tot.innerHTML = `<b>${W * H}</b> блоков · <b>${result.colors.length}</b> цв. · ${(W * mm / 10).toFixed(0)}×${(H * mm / 10).toFixed(0)} см` +
+    `<br><span title="Сколько блоков высокой стороной в каждую сторону">${rc.map((v, r) => `${ROT_ARROWS[r]}${v}`).join(' ')}</span>` +
+    (overrides.size || rotOverrides.size ? ` · <span title="Ручные правки: цвет / поворот">✎ ${overrides.size}/${rotOverrides.size}</span>` : '') +
+    (short.length ? `<div class="bad" style="margin-top:3px">Не хватает: ${short.join(', ')}</div>` : '');
+}
+function renderBrushBar() {
+  const bar = $('#brushBar'); bar.hidden = !ui.brush || !result;
+  if (bar.hidden) return;
+  const cand = brushCandidates();
+  if (!cand.find(c => c.id === ui.brushColor)) ui.brushColor = cand[0]?.id ?? null;
+  const sym = new Map(result.colors.map(c => [c.id, c.sym]));
+  const mode = `<div class="seg" style="margin-right:8px"><button class="small${ui.brushMode === 'color' ? ' on' : ''}" data-bmode="color">Цвет</button><button class="small${ui.brushMode === 'rot' ? ' on' : ''}" data-bmode="rot">Поворот</button></div>`;
+  bar.innerHTML = mode + (ui.brushMode === 'color'
+    ? cand.map(c => `<div class="bsw${c.id === ui.brushColor ? ' sel' : ''}" data-id="${esc(c.id)}" title="${esc(c.name)}" style="background:${c.hex};color:${textOn(c)}">${sym.get(c.id) || ''}</div>`).join('') +
+      ''
+    : ROT_ARROWS.map((a, r) => `<div class="bsw${r === ui.brushRot ? ' sel' : ''}" data-rot="${r}" title="Высокая сторона ${ROT_NAMES[r]}" style="background:var(--field);font-size:15px">${a}</div>`).join('') +
+'');
+}
+function updateBoardInfo() {
+  const c = S.board.cols, r = S.board.rows, mm = S.board.cubeMm;
+  $('#boardInfo').innerHTML = `<b>${c * r}</b> блоков · ${(c * mm / 10).toFixed(0)}×${(r * mm / 10).toFixed(0)} см`;
+}
+function updateImgInfo() {
+  if (!img) { $('#imgInfo').textContent = ''; return; }
+  $('#dropText').innerHTML = `<img src="${imgDataUrl}" alt="">`;
+  const cr = cropRect(img), cropped = !!S.image.crop;
+  $('#cropBtns').hidden = false; $('#btnCropReset').hidden = !cropped;
+  $('#imgInfo').textContent = `${img.naturalWidth}×${img.naturalHeight}` + (cropped ? ` → ${Math.round(cr.sw)}×${Math.round(cr.sh)}` : '');
+  $('#imgInfo').title = imgName;
+}
+function printLayout() {
+  if (!result) return null;
+  const { W, H } = result, c = S.board.cubeMm, m = S.print.marginMm, lab = S.print.labelMm, head = 13;
+  const [pw, ph] = CONFIG.papers[S.print.paper] || CONFIG.papers.A4;
+  const opt = (w, h, orient) => {
+    const fx = Math.max(1, Math.floor((w - 2 * m - lab - 1) / c)), fy = Math.max(1, Math.floor((h - 2 * m - lab - head - 1) / c));
+    const px = Math.ceil(W / fx), py = Math.ceil(H / fy);
+    return { orient, w, h, px, py, nx: Math.ceil(W / px), ny: Math.ceil(H / py), total: px * py, fits: c <= w - 2 * m - lab && c <= h - 2 * m - lab - head };
+  };
+  const a = opt(pw, ph, 'portrait'), b = opt(ph, pw, 'landscape');
+  return b.total < a.total ? b : a;
+}
+function updatePrintInfo() {
+  const L = printLayout();
+  if (!L) { $('#printInfo').textContent = ''; return; }
+  $('#printInfo').innerHTML = `${L.total} лист. ${S.print.paper} (${L.px}×${L.py})` +
+    (L.fits ? '' : '<br><b style="color:#b3261e">Блок крупнее листа — выберите A3 или меньший блок.</b>');
+}
+function setStatus(t) { $('#status').textContent = t; }
+function refreshAll() { draw(); renderLegend(); renderBrushBar(); updateBoardInfo(); updatePrintInfo(); }
+
+/* ===================== печать трафарета 1:1 ===================== */
+const rowLetter = i => { let s = ''; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; };
+function stencilSvg(R, x0, x1, y0, y1) {
+  const c = S.board.cubeMm, lab = S.print.labelMm, cols = x1 - x0, rows = y1 - y0, w = lab + cols * c, h = lab + rows * c;
+  const fs = Math.min(c * 0.45, 6), lfs = Math.min(2.8, Math.max(1.6, c * 0.4));
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}" font-family="system-ui,Segoe UI,Arial,sans-serif">`;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const col = R.colors[R.grid[y * R.W + x]], X = lab + (x - x0) * c, Y = lab + (y - y0) * c;
+    s += `<rect x="${X}" y="${Y}" width="${c}" height="${c}" fill="${S.print.fill ? col.hex : '#fff'}"/>`;
+    if (R.rot) { const r = R.rot[y * R.W + x], t = c * 0.15, f = S.print.fill && col.lab[0] <= 45 ? '#fff' : '#000';
+      s += r === 0 ? `<rect x="${X}" y="${Y}" width="${c}" height="${t}" fill="${f}"/>` : r === 1 ? `<rect x="${X + c - t}" y="${Y}" width="${t}" height="${c}" fill="${f}"/>`
+        : r === 2 ? `<rect x="${X}" y="${Y + c - t}" width="${c}" height="${t}" fill="${f}"/>` : `<rect x="${X}" y="${Y}" width="${t}" height="${c}" fill="${f}"/>`; }
+    if (S.print.symbols) s += `<text x="${X + c / 2}" y="${Y + c / 2}" font-size="${fs}" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="${S.print.fill ? textOn(col) : '#000'}">${col.sym}</text>`;
+  }
+  let thin = '', thick = '';
+  for (let x = x0; x <= x1; x++) { const X = lab + (x - x0) * c, l = `M${X} ${lab}V${h}`; if (x % 10 === 0) thick += l; else thin += l; }
+  for (let y = y0; y <= y1; y++) { const Y = lab + (y - y0) * c, l = `M${lab} ${Y}H${w}`; if (y % 10 === 0) thick += l; else thin += l; }
+  s += `<path d="${thin}" stroke="#444" stroke-width="0.15" fill="none"/><path d="${thick}" stroke="#000" stroke-width="0.5" fill="none"/>`;
+  s += `<rect x="${lab}" y="${lab}" width="${cols * c}" height="${rows * c}" fill="none" stroke="#000" stroke-width="0.4"/>`;
+  const step = c >= 4 ? 1 : 5;
+  for (let x = x0; x < x1; x++) if ((x + 1) % step === 0 || x === x0) s += `<text x="${lab + (x - x0) * c + c / 2}" y="${lab / 2}" font-size="${lfs}" text-anchor="middle" dominant-baseline="central" fill="#333">${x + 1}</text>`;
+  for (let y = y0; y < y1; y++) if ((y + 1) % step === 0 || y === y0) s += `<text x="${lab / 2}" y="${lab + (y - y0) * c + c / 2}" font-size="${lfs}" text-anchor="middle" dominant-baseline="central" fill="#333">${y + 1}</text>`;
+  return s + '</svg>';
+}
+async function doPrint() {
+  if (!result) { alert('Сначала загрузите фото.'); return; }
+  const R = result, L = printLayout(), mm = S.board.cubeMm;
+  if (!L.fits) { alert('Блок не помещается на лист. Выберите бумагу A3 или уменьшите размер блока.'); return; }
+  const ov = exportCanvas('scheme', 24).toDataURL('image/png');
+  let map = '<table class="map">';
+  for (let py = 0; py < L.py; py++) { map += '<tr>'; for (let px = 0; px < L.px; px++) map += `<td>${rowLetter(py)}${px + 1}</td>`; map += '</tr>'; }
+  map += '</table>';
+  const legend = '<div class="legend"><table><tr><th>№</th><th>Цвет</th><th>Название</th><th>Кол-во</th></tr>' +
+    R.colors.map(c => `<tr><td><b>${c.sym}</b></td><td><span class="sw" style="background:${c.hex}"></span></td><td>${esc(c.name)}</td><td>${c.count}</td></tr>`).join('') + '</table></div>';
+  let html = `<div class="page"><h1>Картина из блоков — ${esc(imgName || 'схема')}</h1>
+    <div>${R.W} × ${R.H} = <b>${R.W * R.H}</b> блоков, ${R.colors.length} цветов · блок ${mm} мм · картина ${(R.W * mm / 10).toFixed(1)} × ${(R.H * mm / 10).toFixed(1)} см · листов трафарета: ${L.total}</div>
+    <h2>Схема</h2><img class="ov" src="${ov}">
+    <h2>Легенда</h2>${legend}
+    <h2>Карта листов</h2><div style="display:flex;gap:6mm;align-items:flex-start">${map}<div style="font-size:9pt">Листы склеиваются встык по внешней рамке сетки. Буква — ряд листов сверху вниз, цифра — колонка слева направо.<br>Номера по краям сетки — сквозные координаты блоков (колонка / ряд).<br>Каждые 10 блоков — жирная линия.</div></div></div>`;
+  for (let py = 0; py < L.py; py++) for (let px = 0; px < L.px; px++) {
+    const x0 = px * L.nx, x1 = Math.min(R.W, x0 + L.nx), y0 = py * L.ny, y1 = Math.min(R.H, y0 + L.ny);
+    html += `<div class="page"><div class="ph"><div><b>${rowLetter(py)}${px + 1}</b> &nbsp;лист ${py * L.px + px + 1} из ${L.total}</div><div>колонки ${x0 + 1}–${x1}, ряды ${y0 + 1}–${y1} · блок ${mm} мм</div><div class="cal"><i></i>50 мм — проверьте линейкой</div></div>${stencilSvg(R, x0, x1, y0, y1)}</div>`;
+  }
+  $('#print').innerHTML = html;
+  $('#pageStyle').textContent = `@page{size:${S.print.paper} ${L.orient};margin:${S.print.marginMm}mm}`;
+  await Promise.all([...$('#print').querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+  window.print();
+}
+
+/* ===================== экспорт ===================== */
+function exportCanvas(view, want) {
+  const R = result, cell = Math.max(2, Math.min(want, Math.floor(6000 / Math.max(R.W, R.H)))), margin = view === 'cubes' ? Math.round(cell * 0.6) : Math.max(22, Math.round(cell * 1.2));
+  const G = isModel(view, cell) ? modelGeom(cell) : null;
+  const c = document.createElement('canvas'); c.width = Math.ceil(R.W * cell + 2 * margin + (G ? G.extraX : 0)); c.height = Math.ceil(R.H * cell + 2 * margin + (G ? G.extraY : 0));
+  renderTo(c.getContext('2d'), R, { cell, margin, view, highlight: null, dpr: 1 });
+  return c;
+}
+function exportPng(view) { if (!result) return; exportCanvas(view, view === 'cubes' ? 24 : 30).toBlob(b => download(`${baseName()}_${view === 'cubes' ? 'kubiki' : 'shema'}.png`, b)); }
+function exportCsv() {
+  if (!result) return; const R = result; let s = '﻿';
+  for (let y = 0; y < R.H; y++) { const row = []; for (let x = 0; x < R.W; x++) { const i = y * R.W + x; row.push(R.colors[R.grid[i]].sym + ROT_ARROWS[R.rot[i]]); } s += row.join(';') + '\r\n'; }
+  s += '\r\nВ клетке: номер цвета + стрелка к высокой стороне блока (↑ сверху, → справа, ↓ снизу, ← слева)\r\n';
+  s += '\r\nНомер;Название;HEX;Количество\r\n' + R.colors.map(c => `${c.sym};${c.name};${c.hex};${c.count}`).join('\r\n') + '\r\n';
+  download(`${baseName()}_setka.csv`, s, 'text/csv;charset=utf-8');
+}
+function exportJson() {
+  if (!result) return; const R = result, rows = [], rots = [];
+  for (let y = 0; y < R.H; y++) { rows.push(Array.from(R.grid.subarray(y * R.W, (y + 1) * R.W), i => +R.colors[i].sym)); rots.push(Array.from(R.rot.subarray(y * R.W, (y + 1) * R.W))); }
+  download(`${baseName()}_setka.json`, JSON.stringify({ cols: R.W, rows: R.H, cubeMm: S.board.cubeMm, rotation: '0 — высокая сторона сверху, 1 — справа, 2 — снизу, 3 — слева',
+    colors: R.colors.map(c => ({ sym: +c.sym, name: c.name, hex: c.hex, count: c.count })), grid: rows, rot: rots }, null, 1), 'application/json');
+}
+function saveProject() {
+  const data = { app: 'KALoGenerator', version: 1, settings: S, palette, image: imgDataUrl ? { name: imgName, data: imgDataUrl } : null, overrides: [...overrides], rotOverrides: [...rotOverrides] };
+  download(`${baseName()}_proekt.json`, JSON.stringify(data), 'application/json');
+}
+function openProject(file) {
+  file.text().then(t => {
+    const d = JSON.parse(t); if (d.app !== 'KALoGenerator') throw new Error('not a project');
+    S = clone(CONFIG.defaults); deepMerge(S, d.settings || {});
+    if (Array.isArray(d.palette) && d.palette.length) palette = sanitizePalette(d.palette);
+    saveState(); syncInputs(); renderPalette();
+    const ov = new Map((d.overrides || []).filter(e => Array.isArray(e)).map(([i, id]) => [+i, String(id)]));
+    const rov = new Map((d.rotOverrides || []).filter(e => Array.isArray(e)).map(([i, r]) => [+i, (+r) & 3]));
+    lastWH = '';
+    if (d.image && d.image.data) setImage(d.image.data, d.image.name || 'проект', { overrides: ov, rotOverrides: rov }); else compute();
+  }).catch(() => alert('Не удалось открыть файл проекта.'));
+}
+
+/* ===================== загрузка фото ===================== */
+function downscaleDataUrl(im, max) {
+  const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(im.naturalWidth * s)); c.height = Math.max(1, Math.round(im.naturalHeight * s));
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
+  return c.toDataURL('image/webp', 0.92);
+}
+function setImage(url, name, opt = {}) {
+  const im = new Image();
+  im.onload = () => {
+    img = im; imgName = name; imgDataUrl = url.length < 3e6 && url.startsWith('data:') ? url : downscaleDataUrl(im, 1600);
+    try { localStorage.setItem(CONFIG.imageKey, JSON.stringify({ name, data: imgDataUrl })); } catch (e) {
+      try { imgDataUrl = downscaleDataUrl(im, 1000); localStorage.setItem(CONFIG.imageKey, JSON.stringify({ name, data: imgDataUrl })); } catch (e2) {} }
+    overrides = opt.overrides || new Map(); rotOverrides = opt.rotOverrides || new Map(); undoStack = [];
+    if (!opt.overrides) applyAspect('cols');
+    updateImgInfo(); compute();
+  };
+  im.onerror = () => alert('Не удалось открыть изображение. Поддерживаются JPG, PNG, WEBP, GIF, BMP.');
+  im.src = url;
+}
+function loadFile(file) {
+  if (!file || !file.type.startsWith('image/')) { alert('Это не изображение.'); return; }
+  const fr = new FileReader();
+  fr.onload = () => { const tmp = new Image(); tmp.onload = () => { lastWH = ''; S.image.crop = null; saveState(); setImage(downscaleDataUrl(tmp, 2400), file.name); }; tmp.src = fr.result; };
+  fr.readAsDataURL(file);
+}
+
+/* ===================== палитра: редактор ===================== */
+function renderPalette() {
+  const tb = $('#palBody'); tb.innerHTML = '';
+  palette.forEach((p, i) => {
+    const tr = document.createElement('tr'); if (!p.on) tr.className = 'off';
+    tr.innerHTML = `<td><input type="checkbox" ${p.on ? 'checked' : ''} title="Использовать"></td><td><input type="color" value="${p.hex}"></td><td><input type="text" value="${esc(p.name)}"></td><td><input type="number" min="0" placeholder="∞" value="${p.stock ?? ''}"></td><td><button title="Удалить">✕</button></td>`;
+    const [cb, col, nm, st] = tr.querySelectorAll('input');
+    cb.onchange = () => { p.on = cb.checked; tr.className = p.on ? '' : 'off'; palChanged(); };
+    col.oninput = () => { p.hex = col.value; palChanged(); };
+    nm.oninput = () => { p.name = nm.value || p.hex; palChanged(); };
+    st.oninput = () => { p.stock = st.value === '' ? null : Math.max(0, Math.round(+st.value)); saveState(); if (result) { finalize(); renderLegend(); } };
+    tr.querySelector('button').onclick = () => { palette.splice(i, 1); renderPalette(); palChanged(); };
+    tb.appendChild(tr);
+  });
+}
+function palChanged() { saveState(); if (S.color.mode === 'palette') scheduleCompute(); }
+
+/* ===================== привязка настроек ===================== */
+function syncInputs() {
+  $$('[data-k]').forEach(el => { const v = getP(S, el.dataset.k); if (el.type === 'checkbox') el.checked = !!v; else el.value = v; });
+  updateOutputs(); updateVisibility();
+}
+function updateOutputs() { $$('[data-out]').forEach(o => { o.textContent = getP(S, o.dataset.out); }); }
+function updateVisibility() {
+  $$('[data-show]').forEach(el => { el.style.display = el.dataset.show === S.color.mode ? '' : 'none'; });
+  $$('[data-showdither]').forEach(el => { el.style.display = S.color.dither === 'fs' ? '' : 'none'; });
+  $$('[data-showwood]').forEach(el => { el.style.display = S.color.mode === 'auto' && S.color.includeWood ? '' : 'none'; });
+  $$('[data-showrandom]').forEach(el => { el.style.display = S.rot.mode === 'random' || S.rot.randomness > 0 ? '' : 'none'; });
+  $$('[data-showrot]').forEach(el => { el.style.display = el.dataset.showrot.split(' ').includes(S.rot.mode) ? '' : 'none'; });
+}
+// Связка ширины и высоты по пропорциям фото (если включено «Сохранять пропорции»).
+function applyAspect(from) {
+  if (!img || !S.board.lockAspect) return;
+  const cr = cropRect(img), a = cr.sh / cr.sw, lim = CONFIG.limits;
+  if (from === 'rows') S.board.cols = clamp(Math.round(S.board.rows / a), lim.minCells, lim.maxCells);
+  else S.board.rows = clamp(Math.round(S.board.cols * a), lim.minCells, lim.maxCells);
+  const other = from === 'rows' ? 'board.cols' : 'board.rows';
+  $$(`[data-k="${other}"]`).forEach(e => { e.value = getP(S, other); });
+  saveState(); updateOutputs(); updateBoardInfo();
+}
+let cTimer = 0;
+function scheduleCompute(ms = 120) { clearTimeout(cTimer); cTimer = setTimeout(compute, ms); }
+function bindInputs() {
+  $$('[data-k]').forEach(el => {
+    const k = el.dataset.k, isCb = el.type === 'checkbox', isNum = el.type === 'number' || el.type === 'range' || 'num' in el.dataset;
+    el.addEventListener(isCb ? 'change' : 'input', () => {
+      let v = isCb ? el.checked : el.value;
+      if (isNum) { v = parseFloat(v); if (!Number.isFinite(v)) return; }
+      setP(S, k, v); saveState();
+      $$(`[data-k="${k}"]`).forEach(e => { if (e !== el && !isCb) e.value = v; });   // слайдер ↔ поле ввода
+      updateOutputs(); updateVisibility();
+      if (k.startsWith('print.')) { updatePrintInfo(); return; }
+      if (k === 'board.cubeMm') { updateBoardInfo(); renderLegend(); updatePrintInfo(); draw(); return; }
+      if (k.startsWith('block.')) { draw(); return; }   // модель блока влияет только на превью
+      if (k === 'board.cols' || k === 'board.lockAspect') applyAspect('cols');
+      if (k === 'board.rows') applyAspect('rows');
+      if (k.startsWith('board.')) updateBoardInfo();
+      scheduleCompute(el.type === 'number' ? 400 : 120);
+    });
+  });
+}
+
+/* ===================== кисть и наведение ===================== */
+function cellAt(e) {
+  if (!ui.geom || !result) return -1;
+  const r = $('#cv').getBoundingClientRect(), { cell, ox, oy } = ui.geom;
+  const x = Math.floor((e.clientX - r.left - ox) / cell), y = Math.floor((e.clientY - r.top - oy) / cell);
+  return x < 0 || y < 0 || x >= result.W || y >= result.H ? -1 : y * result.W + x;
+}
+let rafPending = false;
+function scheduleRedraw() { if (rafPending) return; rafPending = true; requestAnimationFrame(() => { rafPending = false; finalize(); draw(); renderLegend(); renderBrushBar(); }); }
+function setRot(i, r) { if (base.rot[i] === r) rotOverrides.delete(i); else rotOverrides.set(i, r); }
+function paint(i) {
+  if (i < 0) return;
+  if (ui.brushMode === 'rot') setRot(i, ui.brushRot);
+  else {
+    if (!ui.brushColor) return;
+    const baseId = base.colors[base.grid[i]].id;
+    if (ui.brushColor === baseId) overrides.delete(i); else overrides.set(i, ui.brushColor);
+  }
+  scheduleRedraw();
+}
+const snapshot = () => ({ c: new Map(overrides), r: new Map(rotOverrides) });
+function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 100) undoStack.shift(); }
+function bindCanvas() {
+  const cv = $('#cv'), tip = $('#tip');
+  cv.addEventListener('mousedown', e => {
+    if (!ui.brush || e.button !== 0) return;
+    const i = cellAt(e); if (i < 0) return;
+    if (e.shiftKey) { if (ui.brushMode === 'rot') ui.brushRot = result.rot[i]; else ui.brushColor = result.colors[result.grid[i]].id; renderBrushBar(); return; }
+    pushUndo();
+    ui.painting = true; paint(i); e.preventDefault();
+  });
+  cv.addEventListener('contextmenu', e => {   // правый клик с включённой кистью — повернуть блок на 90° по часовой
+    if (!ui.brush) return;
+    const i = cellAt(e); if (i < 0) return;
+    e.preventDefault(); pushUndo(); setRot(i, (result.rot[i] + 1) % 4); scheduleRedraw();
+  });
+  window.addEventListener('mouseup', () => { ui.painting = false; });
+  cv.addEventListener('mousemove', e => {
+    const i = cellAt(e);
+    if (i < 0) { tip.style.display = 'none'; return; }
+    if (ui.painting) paint(i);
+    const c = result.colors[result.grid[i]], x = i % result.W + 1, y = Math.floor(i / result.W) + 1;
+    tip.innerHTML = `Колонка ${x}, ряд ${y} · <b>№${c.sym}</b> ${esc(c.name)} · высокая сторона ${ROT_ARROWS[result.rot[i]]} ${ROT_NAMES[result.rot[i]]}`;
+    tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+  });
+  cv.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+}
+function undo() { if (!undoStack.length) return; const s = undoStack.pop(); overrides = s.c; rotOverrides = s.r; scheduleRedraw(); }
+
+/* ===================== обрезка фото ===================== */
+// Рамка хранится в пикселях фото: crop.r = {x, y, w, h}. Ручки: углы и середины сторон.
+const crop = { r: null, k: 1, iw: 0, ih: 0, drag: null, ratio: 0 };
+const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+function openCrop() {
+  if (!img) return;
+  const iw = img.naturalWidth, ih = img.naturalHeight, cr = cropRect(img);
+  const maxW = Math.min(window.innerWidth - 80, 1100), maxH = window.innerHeight - 200;
+  crop.iw = iw; crop.ih = ih; crop.k = Math.min(maxW / iw, maxH / ih, 1.5);
+  crop.r = { x: cr.sx, y: cr.sy, w: cr.sw, h: cr.sh };
+  const cv = $('#cropCv'), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(iw * crop.k * dpr); cv.height = Math.round(ih * crop.k * dpr);
+  cv.style.width = Math.round(iw * crop.k) + 'px'; cv.style.height = Math.round(ih * crop.k) + 'px';
+  $('#cropRatio').value = 'free'; crop.ratio = 0;
+  $('#cropModal').hidden = false; drawCrop();
+}
+function closeCrop() { $('#cropModal').hidden = true; crop.drag = null; }
+function handlePts(r) {
+  const { x, y, w, h } = r;
+  return { nw: [x, y], n: [x + w / 2, y], ne: [x + w, y], e: [x + w, y + h / 2], se: [x + w, y + h], s: [x + w / 2, y + h], sw: [x, y + h], w: [x, y + h / 2] };
+}
+function drawCrop() {
+  const cv = $('#cropCv'), g = cv.getContext('2d'), dpr = window.devicePixelRatio || 1, k = crop.k, r = crop.r;
+  g.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+  g.clearRect(0, 0, crop.iw, crop.ih); g.drawImage(img, 0, 0);
+  g.fillStyle = 'rgba(0,0,0,.55)';   // затемнение вне рамки
+  g.fillRect(0, 0, crop.iw, r.y); g.fillRect(0, r.y + r.h, crop.iw, crop.ih - r.y - r.h);
+  g.fillRect(0, r.y, r.x, r.h); g.fillRect(r.x + r.w, r.y, crop.iw - r.x - r.w, r.h);
+  const lw = 1 / k;
+  g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = lw; g.beginPath();   // сетка третей
+  for (let t = 1; t < 3; t++) { g.moveTo(r.x + r.w * t / 3, r.y); g.lineTo(r.x + r.w * t / 3, r.y + r.h); g.moveTo(r.x, r.y + r.h * t / 3); g.lineTo(r.x + r.w, r.y + r.h * t / 3); }
+  g.stroke();
+  g.strokeStyle = '#fff'; g.lineWidth = 2 * lw; g.strokeRect(r.x, r.y, r.w, r.h);
+  const hs = 9 / k; g.fillStyle = '#fff'; g.strokeStyle = '#7a4519'; g.lineWidth = lw;
+  for (const [hx, hy] of Object.values(handlePts(r))) { g.fillRect(hx - hs / 2, hy - hs / 2, hs, hs); g.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs); }
+  const bw = S.board.cols, bh = S.board.rows;
+  $('#cropInfo').textContent = `${Math.round(r.w)}×${Math.round(r.h)} px → ${bw}×${S.board.lockAspect ? Math.max(4, Math.round(bw * r.h / r.w)) : bh} блоков`;
+}
+function cropPt(e) { const b = $('#cropCv').getBoundingClientRect(); return [clamp((e.clientX - b.left) / crop.k, 0, crop.iw), clamp((e.clientY - b.top) / crop.k, 0, crop.ih)]; }
+function hitHandle(p) {
+  const tol = 12 / crop.k, pts = handlePts(crop.r);
+  for (const h of HANDLES) if (Math.abs(p[0] - pts[h][0]) <= tol && Math.abs(p[1] - pts[h][1]) <= tol) return h;
+  const r = crop.r; return p[0] > r.x && p[0] < r.x + r.w && p[1] > r.y && p[1] < r.y + r.h ? 'move' : null;
+}
+// Новая рамка по краям; при заданных пропорциях подгоняем, не выходя за фото.
+function resizeRect(r0, h, dx, dy) {
+  const MIN = Math.max(8, Math.min(crop.iw, crop.ih) * 0.02), R = crop.ratio;
+  let L = r0.x, T = r0.y, Rt = r0.x + r0.w, B = r0.y + r0.h;
+  if (h.includes('w')) L = clamp(L + dx, 0, Rt - MIN); if (h.includes('e')) Rt = clamp(Rt + dx, L + MIN, crop.iw);
+  if (h.includes('n')) T = clamp(T + dy, 0, B - MIN); if (h.includes('s')) B = clamp(B + dy, T + MIN, crop.ih);
+  if (!R) return { x: L, y: T, w: Rt - L, h: B - T };
+  const horiz = h.includes('e') || h.includes('w'), vert = h.includes('n') || h.includes('s');
+  let w = Rt - L, hh = B - T;
+  if (horiz && vert) { if (w / hh > R) w = hh * R; else hh = w / R; }
+  else if (horiz) hh = w / R; else w = hh * R;
+  // ограничения по краям фото от «якоря»
+  const ax = h.includes('w') ? Rt : h.includes('e') ? L : r0.x + r0.w / 2;
+  const ay = h.includes('n') ? B : h.includes('s') ? T : r0.y + r0.h / 2;
+  const maxW = h.includes('w') ? ax : h.includes('e') ? crop.iw - ax : 2 * Math.min(ax, crop.iw - ax);
+  const maxH = h.includes('n') ? ay : h.includes('s') ? crop.ih - ay : 2 * Math.min(ay, crop.ih - ay);
+  w = Math.min(w, maxW, maxH * R); hh = w / R;
+  const x = h.includes('w') ? ax - w : h.includes('e') ? ax : ax - w / 2;
+  const y = h.includes('n') ? ay - hh : h.includes('s') ? ay : ay - hh / 2;
+  return { x, y, w, h: hh };
+}
+function fitRatio() {   // вписать рамку в текущую с нужными пропорциями, по центру
+  const R = crop.ratio, r = crop.r; if (!R) return;
+  let w = r.w, h = r.h; if (w / h > R) w = h * R; else h = w / R;
+  crop.r = { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h };
+}
+function bindCrop() {
+  const cv = $('#cropCv');
+  cv.addEventListener('pointerdown', e => {
+    const p = cropPt(e); let h = hitHandle(p);
+    if (!h) { crop.r = { x: p[0], y: p[1], w: 0, h: 0 }; h = 'new'; }
+    crop.drag = { h, p, r0: { ...crop.r } }; cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = cropPt(e), d = crop.drag;
+    if (!d) { const h = hitHandle(p); cv.style.cursor = !h ? 'crosshair' : h === 'move' ? 'move' : `${h}-resize`; return; }
+    const dx = p[0] - d.p[0], dy = p[1] - d.p[1];
+    if (d.h === 'move') crop.r = { ...d.r0, x: clamp(d.r0.x + dx, 0, crop.iw - d.r0.w), y: clamp(d.r0.y + dy, 0, crop.ih - d.r0.h) };
+    else if (d.h === 'new') {   // новая рамка от точки нажатия в сторону движения
+      const hh = (dy < 0 ? 'n' : 's') + (dx < 0 ? 'w' : 'e');
+      crop.r = resizeRect({ x: d.p[0], y: d.p[1], w: 0, h: 0 }, hh, dx, dy);
+    } else crop.r = resizeRect(d.r0, d.h, dx, dy);
+    drawCrop();
+  });
+  const end = () => { const d = crop.drag; crop.drag = null; if (d && (crop.r.w < 8 || crop.r.h < 8)) crop.r = d.r0.w >= 8 ? d.r0 : { x: 0, y: 0, w: crop.iw, h: crop.ih }; drawCrop(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  $('#cropRatio').onchange = e => {
+    const v = e.target.value;
+    crop.ratio = v === 'free' ? 0 : v === 'board' ? S.board.cols / S.board.rows : +v;
+    fitRatio(); drawCrop();
+  };
+  $('#cropAll').onclick = () => { crop.r = { x: 0, y: 0, w: crop.iw, h: crop.ih }; fitRatio(); drawCrop(); };
+  $('#cropCancel').onclick = closeCrop;
+  $('#cropModal').addEventListener('pointerdown', e => { if (e.target.id === 'cropModal') closeCrop(); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cropModal').hidden) closeCrop(); });
+  $('#cropApply').onclick = () => {
+    const r = crop.r, full = r.x < 1 && r.y < 1 && r.w > crop.iw - 2 && r.h > crop.ih - 2;
+    S.image.crop = full ? null : { x: r.x / crop.iw, y: r.y / crop.ih, w: r.w / crop.iw, h: r.h / crop.ih };
+    saveState(); closeCrop(); applyAspect('cols'); updateImgInfo(); compute();
+  };
+  $('#btnCrop').onclick = openCrop;
+  $('#btnCropReset').onclick = () => { S.image.crop = null; saveState(); applyAspect('cols'); updateImgInfo(); compute(); };
+}
+
+/* ===================== сворачиваемые разделы: запоминаем состояние ===================== */
+function bindSections() {
+  let st = {}; try { st = JSON.parse(localStorage.getItem('kalo.sections') || '{}'); } catch (e) {}
+  $$('details.sec[data-sec]').forEach(d => {
+    const k = d.dataset.sec; if (k in st) d.open = !!st[k];
+    d.addEventListener('toggle', () => { st[k] = d.open; try { localStorage.setItem('kalo.sections', JSON.stringify(st)); } catch (e) {} });
+  });
+}
+
+/* ===================== тема ===================== */
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('kalo.theme', t); } catch (e) {}
+  $('#btnTheme').textContent = t === 'dark' ? '☀️' : '🌙';
+  $('#btnTheme').title = t === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+}
+
+/* ===================== запуск ===================== */
+function init() {
+  loadState(); syncInputs(); bindInputs(); renderPalette(); bindCanvas(); bindCrop(); bindSections();
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  $('#btnShuffle').onclick = () => { S.rot.seed = ((S.rot.seed | 0) % 1000000) + 1; saveState(); compute(); };
+  $('#btnTheme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  $('#file').onchange = e => { loadFile(e.target.files[0]); e.target.value = ''; };
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(t => window.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => window.addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || e.target === document.documentElement) drop.classList.remove('over'); }));
+  window.addEventListener('drop', e => { const f = e.dataTransfer?.files?.[0]; if (f) loadFile(f); });
+  window.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) loadFile(f); });
+  $('#printSec').hidden = !CONFIG.features.print;
+  $('#btnAdjReset').onclick = () => { S.adjust = clone(CONFIG.defaults.adjust); saveState(); syncInputs(); compute(); };
+  $$('#viewSeg button').forEach(b => b.onclick = () => { ui.view = b.dataset.view; $$('#viewSeg button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  $('#zoom').oninput = e => { ui.zoom = +e.target.value < 2 ? 0 : +e.target.value; draw(); };
+  $('#btnBrush').onclick = () => { ui.brush = !ui.brush; $('#btnBrush').classList.toggle('on', ui.brush); $('#stage').classList.toggle('brush', ui.brush); renderBrushBar(); };
+  $('#brushBar').onclick = e => {
+    const m = e.target.closest('[data-bmode]'); if (m) { ui.brushMode = m.dataset.bmode; renderBrushBar(); return; }
+    const s = e.target.closest('.bsw'); if (!s) return;
+    if (s.dataset.rot != null) ui.brushRot = +s.dataset.rot; else ui.brushColor = s.dataset.id;
+    renderBrushBar();
+  };
+  $('#btnUndo').onclick = undo;
+  $('#btnClearEdits').onclick = () => { if (!overrides.size && !rotOverrides.size) return; pushUndo(); overrides.clear(); rotOverrides.clear(); scheduleRedraw(); };
+  window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
+  $('#legend').onclick = e => { const r = e.target.closest('.lg'); if (!r) return; ui.highlight = ui.highlight === r.dataset.id ? null : r.dataset.id; if (ui.brush) { ui.brushColor = r.dataset.id; renderBrushBar(); } draw(); renderLegend(); };
+  $('#palAdd').onclick = () => { palette.push({ id: newId(), name: 'Новый цвет', hex: '#888888', on: true, stock: null }); renderPalette(); palChanged(); };
+  $('#palAll').onclick = () => { palette.forEach(p => p.on = true); renderPalette(); palChanged(); };
+  $('#palNone').onclick = () => { palette.forEach(p => p.on = false); renderPalette(); palChanged(); };
+  $('#palReset').onclick = () => { if (confirm('Вернуть палитру по умолчанию? Ваши цвета будут заменены.')) { palette = defaultPalette(); renderPalette(); palChanged(); } };
+  $('#palExport').onclick = () => download('palitra_kubikov.json', JSON.stringify(palette.map(({ id, name, hex, on, stock }) => ({ id, name, hex, on, stock })), null, 1), 'application/json');
+  $('#palImport').onclick = () => $('#palFile').click();
+  $('#palFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    f.text().then(t => { const a = JSON.parse(t); if (!Array.isArray(a) || !a.length) throw 0; palette = sanitizePalette(a); renderPalette(); palChanged(); }).catch(() => alert('Не удалось прочитать палитру (нужен JSON-массив {name, hex}).')); };
+  $('#btnPrint').onclick = doPrint;
+  $('#expCubes').onclick = () => exportPng('cubes');
+  $('#expScheme').onclick = () => exportPng('scheme');
+  $('#expCsv').onclick = exportCsv;
+  $('#expJson').onclick = exportJson;
+  $('#btnSaveProj').onclick = saveProject;
+  $('#btnOpenProj').onclick = () => $('#projFile').click();
+  $('#projFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) openProject(f); };
+  let rt = 0; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 100); });
+  refreshAll();
+  try { const saved = JSON.parse(localStorage.getItem(CONFIG.imageKey) || 'null'); if (saved && saved.data) setImage(saved.data, saved.name || 'фото'); } catch (e) {}
+}
+init();
+</script>
+</body>
+</html>
