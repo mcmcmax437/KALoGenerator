@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -103,6 +103,18 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .modal-head label{display:flex;align-items:center;gap:6px;margin:0}
 .modal-head select{width:auto;display:inline-block;margin:0}
 .modal-foot button.primary{width:auto;padding:6px 16px}
+.frame-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:12px 14px;background:var(--bg);overflow:auto;max-height:68vh}
+.frame-grid figure{margin:0;padding:8px;border-radius:8px;border:2px solid transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.frame-grid figure:hover{border-color:var(--line)}
+.frame-grid figure.on{border-color:var(--accent)}
+.frame-grid canvas{max-width:100%;box-shadow:0 4px 14px #0007}
+.frame-grid figcaption{font-size:12px;font-weight:600}
+.pix-compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 14px;background:var(--bg)}
+.pix-compare figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.pix-compare figcaption{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.pix-compare canvas{max-width:100%;border-radius:6px;image-rendering:pixelated;box-shadow:0 2px 10px #0005}
+.pix-ctrls{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 18px;padding:10px 14px}
+.pix-ctrls .f,.pix-ctrls .chk{margin:0}
 .crop-stage{padding:14px;display:flex;justify-content:center;align-items:center;background:var(--bg);min-height:200px}
 #cropCv{display:block;touch-action:none;cursor:crosshair}
 #print{display:none}
@@ -130,7 +142,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 #print .legend table{width:100%}
 </style>
 <style id="pageStyle"></style>
-<script>/* тема до отрисовки — без мигания */try{const t=localStorage.getItem('kalo.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* тема до отрисовки — без мигания; по умолчанию тёмная */try{document.documentElement.dataset.theme=localStorage.getItem('kalo.theme.v2')||'dark'}catch(e){}</script>
 </head>
 <body>
 <header>
@@ -167,6 +179,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
     <summary>Цвета</summary>
     <label class="f"><span>Источник</span><select data-k="color.mode" title="Подобрать краски по фото или взять свою палитру">
       <option value="auto">По фото</option><option value="palette">Моя палитра</option></select></label>
+    <label class="chk" title="Перевести фото в оттенки серого перед подбором цветов"><input type="checkbox" data-k="color.grayscale"> Чёрно-белое</label>
     <label class="f" data-show="auto"><span>Цветов <output data-out="color.autoColors"></output></span><input type="range" min="2" max="40" data-k="color.autoColors"></label>
     <label class="f" data-show="palette"><span>Макс. <output data-out="color.maxColors"></output></span><input type="range" min="2" max="64" data-k="color.maxColors"></label>
     <div class="f" data-show="auto"><label class="chk" title="Один из цветов — некрашеное дерево"><input type="checkbox" data-k="color.includeWood"> Дерево</label><input type="color" data-k="color.woodHex" data-showwood title="Цвет натурального дерева"></div>
@@ -175,6 +188,14 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
     <label class="f" data-showdither><span>Сила <output data-out="color.ditherStrength"></output>%</span><input type="range" min="10" max="100" data-k="color.ditherStrength"></label>
     <label class="f"><span>Метрика</span><select data-k="color.metric" title="Как сравнивать цвета">
       <option value="ciede2000">CIEDE2000</option><option value="cie76">CIE76</option><option value="rgb">RGB</option></select></label>
+  </details>
+
+  <details class="sec" data-sec="pix" open>
+    <summary title="Стилизация под пиксель-арт перед подбором блоков">Пиксель-арт</summary>
+    <div style="display:flex;align-items:center;gap:8px">
+      <label class="chk" style="margin:0" title="При включении откроется окно «До / После» с настройками"><input type="checkbox" id="pixOn" data-k="pix.on"> Стиль пиксель-арт</label>
+      <button id="btnPix" data-showpix title="Настроить пиксель-арт (окно «До / После»)" style="width:auto;margin-left:auto">⚙ Настроить</button>
+    </div>
   </details>
 
   <details class="sec" data-sec="palette" data-show="palette" open>
@@ -234,6 +255,15 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
     <div class="btns"><button class="small" id="btnAdjReset">↺ Сбросить</button></div>
   </details>
 
+  <details class="sec" data-sec="frame2">
+    <summary title="Как картина будет выглядеть в рамке и на основе">Рамка и основа</summary>
+    <label class="f"><span>Рамка</span><select data-k="frame.style" id="selFrame"></select></label>
+    <label class="f" data-showframew title="Ширина багета, мм"><span>Ширина, мм <output data-out="frame.widthMm"></output></span><input type="range" min="10" max="100" step="5" data-k="frame.widthMm"></label>
+    <label class="f"><span>Основа</span><select data-k="frame.base" id="selBase" title="Материал доски под блоками"></select></label>
+    <label class="f" title="Поле открытой основы между рамкой и блоками, мм (0 — блоки вплотную к рамке)"><span>Поле, мм <output data-out="frame.baseMm"></output></span><input type="range" min="0" max="100" step="5" data-k="frame.baseMm"></label>
+    <button id="btnFrames2" title="Сравнить все варианты рядом">🖼 Сравнить варианты</button>
+  </details>
+
   <details class="sec" data-sec="block">
     <summary title="Модель блока для превью (по фото: 20×20 мм, стороны ~20 и ~12 мм)">Модель блока</summary>
     <div class="f"><span>Выс./низ., мм</span><div class="trio" style="grid-template-columns:1fr 1fr">
@@ -251,10 +281,12 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
     <div class="seg" id="viewSeg">
       <button data-view="cubes" class="on" title="3D-превью из блоков">Блоки</button>
       <button data-view="scheme" title="Номера цветов; жирная черта — высокая сторона блока">Схема</button>
+      <button data-view="pixel" title="Чистый пиксель-арт без сетки">Пиксели</button>
       <button data-view="original" title="Исходный кадр с сеткой">Фото</button>
     </div>
     <label class="zoom" title="Масштаб (влево до упора — по экрану)">🔍 <input type="range" id="zoom" min="0" max="60" value="0"><span id="zoomOut">авто</span></label>
     <div class="spacer"></div>
+    <button id="btnFrames" class="ico" title="Рамки и основы: сравнить варианты">🖼</button>
     <button id="btnBrush" class="ico" title="Кисть: клик/протяжка — закрасить или повернуть, Shift+клик — взять, правый клик — повернуть на 90°">🖌</button>
     <button id="btnUndo" class="ico" title="Отменить (Ctrl+Z)">↶</button>
     <button id="btnClearEdits" class="ico" title="Сбросить ручные правки">⟲</button>
@@ -283,6 +315,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
     <div class="exp">
       <button id="expCubes" title="Картинка превью из блоков">PNG блоки</button>
       <button id="expScheme" title="Схема с номерами и поворотами">PNG схема</button>
+      <button id="expPixel" title="Пиксель-арт без сетки (PNG)" style="grid-column:1/-1">PNG пиксель-арт</button>
       <button id="expCsv" title="Сетка: номер цвета + стрелка поворота">CSV</button>
       <button id="expJson" title="Сетка цветов и поворотов">JSON</button>
     </div>
@@ -319,6 +352,57 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
     </div>
   </div>
 </div>
+<div class="modal" id="pixModal" hidden>
+  <div class="modal-box" style="width:min(1100px,100%)">
+    <div class="modal-head"><b>🎮 Пиксель-арт</b><div class="spacer"></div><span class="hint" id="pixInfo" style="margin:0"></span></div>
+    <div class="pix-compare">
+      <figure><figcaption>До</figcaption><canvas id="pixBefore"></canvas></figure>
+      <figure><figcaption>После</figcaption><canvas id="pixAfter"></canvas></figure>
+    </div>
+    <div class="pix-ctrls">
+      <label class="f" title="Сколько блоков в ширину: чем меньше, тем «пиксельнее»"><span>Ширина <output data-out="board.cols"></output></span><input type="range" min="8" max="200" data-k="board.cols"></label>
+      <label class="f" data-show="auto" title="Сколько красок"><span>Цветов <output data-out="color.autoColors"></output></span><input type="range" min="2" max="40" data-k="color.autoColors"></label>
+      <label class="f" title="Убирает шум и мелкие детали, сохраняя границы"><span>Упрощение <output data-out="pix.smooth"></output></span><input type="range" min="0" max="3" data-k="pix.smooth"></label>
+      <label class="f" title="Насыщенность и контраст"><span>Сочность <output data-out="pix.vivid"></output></span><input type="range" min="0" max="100" data-k="pix.vivid"></label>
+      <label class="f"><span>Контур</span><select data-k="pix.outline" title="Тёмная линия по границам объектов">
+        <option value="none">Нет</option><option value="dark">Тёмный из палитры</option><option value="black">Чёрный</option></select></label>
+      <label class="f" data-showoutline title="Насколько разные цвета должны быть, чтобы между ними появился контур"><span>Порог <output data-out="pix.outlineThr"></output></span><input type="range" min="5" max="80" data-k="pix.outlineThr"></label>
+      <label class="chk" title="Одиночные пиксели заменяются цветом соседей"><input type="checkbox" data-k="pix.cleanup"> Убрать одиночные пиксели</label>
+    </div>
+    <div class="modal-foot">
+      <button id="pixReset" title="Вернуть настройки пиксель-арта по умолчанию">Сбросить</button>
+      <div class="spacer"></div>
+      <button id="pixCancel" title="Esc — вернуть как было">Отмена</button>
+      <button class="primary" id="pixOk">Применить</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="frameModal" hidden>
+  <div class="modal-box" style="width:min(1150px,100%)">
+    <div class="modal-head"><b>🖼 Рамки и основы</b>
+      <div class="seg" id="frameTab"><button data-tab="style" class="on">Рамка</button><button data-tab="base">Основа</button></div>
+      <div class="spacer"></div><span class="hint" id="frameHint" style="margin:0">Клик — выбрать</span></div>
+    <div class="frame-grid" id="frameGrid"></div>
+    <div class="modal-foot">
+      <label class="f" style="margin:0;min-width:230px" title="Ширина багета, мм"><span>Рамка, мм <output data-out="frame.widthMm"></output></span><input type="range" min="10" max="100" step="5" data-k="frame.widthMm"></label>
+      <label class="f" style="margin:0;min-width:230px" title="Поле открытой основы, мм"><span>Поле, мм <output data-out="frame.baseMm"></output></span><input type="range" min="0" max="100" step="5" data-k="frame.baseMm"></label>
+      <div class="spacer"></div>
+      <button class="primary" id="frameOk">Готово</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="pasteModal" hidden>
+  <div class="modal-box" style="width:min(420px,100%)">
+    <div class="modal-head"><b>📋 Фото из буфера</b><div class="spacer"></div><span class="hint" id="pasteInfo" style="margin:0"></span></div>
+    <div class="crop-stage"><img id="pasteImg" alt="" style="max-width:100%;max-height:50vh;border-radius:6px;display:block"></div>
+    <div class="modal-foot">
+      <span id="pasteQ"></span>
+      <div class="spacer"></div>
+      <button id="pasteCancel" title="Esc">Отмена</button>
+      <button class="primary" id="pasteOk" title="Enter">Вставить</button>
+    </div>
+  </div>
+</div>
 <div id="tip"></div>
 <div id="print"></div>
 
@@ -332,10 +416,13 @@ const CONFIG = {
     board:  { cols: 40, rows: 40, cubeMm: 20, lockAspect: true },
     image:  { fit: 'cover', zoom: 100, offsetX: 0, offsetY: 0, bg: '#ffffff', crop: null },   // crop: {x,y,w,h} в долях фото или null
     adjust: { brightness: 0, contrast: 0, saturation: 0 },
-    color:  { mode: 'auto', maxColors: 12, autoColors: 12, includeWood: true, woodHex: '#e3c99a', dither: 'none', ditherStrength: 80, metric: 'ciede2000' },
-    rot:    { mode: 'relief', dir: 0, threshold: 30, invert: false, randomness: 0, seed: 1 },   // randomness: % блоков со случайным поворотом
+    color:  { mode: 'auto', maxColors: 12, autoColors: 12, includeWood: true, woodHex: '#e3c99a', dither: 'none', ditherStrength: 80, metric: 'ciede2000', grayscale: false },
+    // Пиксель-арт: стилизация перед подбором блоков
+    pix:    { on: false, smooth: 1, vivid: 30, cleanup: true, outline: 'dark', outlineThr: 25 },
+    rot:    { mode: 'random', dir: 0, threshold: 30, invert: false, randomness: 0, seed: 1 },   // randomness: % блоков со случайным поворотом
     // Модель блока по фото заказчика: основание 20×20 мм (board.cubeMm), высокая сторона ~20 мм, низкая ~12 мм.
     block:  { highMm: 20, lowMm: 12, tilt: 30, light: 'top', grain: 30 },
+    frame:  { style: 'walnut', widthMm: 30, base: 'pine', baseMm: 0 },   // рамка и основа доски (поле между рамкой и блоками)
     print:  { paper: 'A4', fill: true, symbols: true, marginMm: 10, labelMm: 7 },
   },
   features: { print: false },   // печать трафарета пока отключена по просьбе заказчика
@@ -485,7 +572,7 @@ function colorName(r, g, b) {
   const R = r / 255, G = g / 255, B = b / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 2, d = mx - mn;
   const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
   let h = 0; if (d) { h = mx === R ? ((G - B) / d) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4; h *= 60; if (h < 0) h += 360; }
-  if (s < 0.12 || d < 0.06) return l > 0.9 ? 'белый' : l > 0.7 ? 'светло-серый' : l > 0.45 ? 'серый' : l > 0.18 ? 'тёмно-серый' : 'чёрный';
+  if (s < 0.12 || d < 0.06) return l > 0.93 ? 'белый' : l < 0.1 ? 'чёрный' : `${l > 0.7 ? 'светло-серый' : l > 0.45 ? 'серый' : 'тёмно-серый'} ${Math.round(l * 100)}%`;   // % яркости — чтобы различать оттенки серого
   let name;
   if (h < 15 || h >= 340) name = l > 0.7 ? 'розовый' : l < 0.3 ? 'бордовый' : 'красный';
   else if (h < 40) name = (s < 0.65 && l > 0.65) ? 'бежевый' : (l < 0.45 || s < 0.35) ? 'коричневый' : l > 0.75 ? 'персиковый' : 'оранжевый';
@@ -504,13 +591,17 @@ function loadState() {
   S = clone(CONFIG.defaults); palette = defaultPalette();
   try {
     const raw = JSON.parse(localStorage.getItem(CONFIG.storageKey) || 'null');
-    if (raw) { if (raw.settings) deepMerge(S, raw.settings); if (Array.isArray(raw.palette) && raw.palette.length) palette = sanitizePalette(raw.palette); }
+    if (raw) {
+      if (raw.settings) deepMerge(S, raw.settings);
+      if (Array.isArray(raw.palette) && raw.palette.length) palette = sanitizePalette(raw.palette);
+      if ((raw.v || 2) < 3) S.rot.mode = 'random';   // v3: повороты по умолчанию случайные
+    }
   } catch (e) { /* повреждённое хранилище — берём умолчания */ }
 }
 function sanitizePalette(arr) {
   return arr.filter(p => p && p.hex).map(p => ({ id: String(p.id || newId()), name: String(p.name || p.hex), hex: rgbToHex(...hexToRgb(p.hex)), on: p.on !== false, stock: Number.isFinite(+p.stock) && p.stock !== null && p.stock !== '' ? Math.max(0, Math.round(+p.stock)) : null }));
 }
-function saveState() { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify({ settings: S, palette })); } catch (e) {} }
+function saveState() { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify({ v: 3, settings: S, palette })); } catch (e) {} }
 
 /* ===================== обработка изображения ===================== */
 // Рисует фото на канвас W*k × H*k с учётом кадра, затем усредняет блоки k×k → цвет клетки.
@@ -520,6 +611,7 @@ function sampleImage(image, W, H, st) {
   const c = document.createElement('canvas'); c.width = cw; c.height = ch;
   const g = c.getContext('2d', { willReadFrequently: true });
   g.fillStyle = st.bg; g.fillRect(0, 0, cw, ch);
+  if (S.color.grayscale) g.filter = 'grayscale(1)';   // чтобы и вид «Фото» был чёрно-белым
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   const { sx: cx, sy: cy, sw: iw, sh: ih } = cropRect(image);   // работаем только с обрезанной частью фото
   let sx, sy;
@@ -543,6 +635,10 @@ function cropRect(image) {
   if (!c || !(c.w > 0) || !(c.h > 0)) return { sx: 0, sy: 0, sw: iw, sh: ih };
   const sx = clamp(c.x, 0, 1) * iw, sy = clamp(c.y, 0, 1) * ih;
   return { sx, sy, sw: Math.max(1, Math.min(iw - sx, c.w * iw)), sh: Math.max(1, Math.min(ih - sy, c.h * ih)) };
+}
+// Чёрно-белый режим: яркость по Rec.709 (на случай, если браузер не поддерживает ctx.filter).
+function toGray(px) {
+  for (let j = 0; j < px.length; j += 3) { const l = 0.2126 * px[j] + 0.7152 * px[j + 1] + 0.0722 * px[j + 2]; px[j] = px[j + 1] = px[j + 2] = l; }
 }
 function adjust(px, a) {
   if (!a.brightness && !a.contrast && !a.saturation) return;
@@ -615,6 +711,55 @@ function kmeans(px, K) {
   cols.sort((a, b) => b.lab[0] - a.lab[0]);
   return cols.map((c, i) => ({ ...c, id: 'auto' + i, name: colorName(c.r, c.g, c.b), hex: rgbToHex(c.r, c.g, c.b), stock: null, order: i }));
 }
+/* ---------- Пиксель-арт ----------
+   До подбора цветов: «упрощение» (векторный медианный фильтр 3×3 — убирает шум, сохраняя границы) и «сочность».
+   После подбора: чистка одиночных пикселей и тёмный контур по границам контрастных областей. */
+function pixPre(px, W, H, o) {
+  for (let it = 0; it < clamp(o.smooth | 0, 0, 3); it++) {
+    const src = Float32Array.from(px);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const nb = [];
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < H) nb.push((yy * W + xx) * 3); }
+      let best = nb[0], bd = Infinity;   // точка с минимальной суммой расстояний до остальных
+      for (const a of nb) { let d = 0; for (const b of nb) d += Math.abs(src[a] - src[b]) + Math.abs(src[a + 1] - src[b + 1]) + Math.abs(src[a + 2] - src[b + 2]); if (d < bd) { bd = d; best = a; } }
+      const j = (y * W + x) * 3; px[j] = src[best]; px[j + 1] = src[best + 1]; px[j + 2] = src[best + 2];
+    }
+  }
+  const v = clamp(+o.vivid || 0, 0, 100);
+  if (v) adjust(px, { brightness: 0, contrast: v * 0.35, saturation: v });
+}
+function pixPost(grid, pal, W, H, o) {
+  grid = Int16Array.from(grid);
+  if (o.cleanup) {   // одиночный пиксель (нет соседей своего цвета) → самый частый цвет вокруг
+    const src = Int16Array.from(grid), cnt = new Int32Array(pal.length);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, c = src[i]; let same = 0; cnt.fill(0);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue; const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const k = src[yy * W + xx]; if (k === c) same++; cnt[k]++;
+      }
+      if (!same) { let m = c, mv = 0; cnt.forEach((v, k) => { if (v > mv) { mv = v; m = k; } }); grid[i] = m; }
+    }
+  }
+  if (o.outline && o.outline !== 'none') {
+    let oi;
+    if (o.outline === 'black') {   // отдельный чёрный цвет контура
+      oi = pal.findIndex(c => c.id === 'outline');
+      if (oi < 0) { pal = [...pal, makeColor({ id: 'outline', name: 'контур (чёрный)', hex: '#141414' }, 999)]; oi = pal.length - 1; }
+    } else { oi = 0; pal.forEach((c, k) => { if (c.lab[0] < pal[oi].lab[0]) oi = k; }); }   // самый тёмный цвет палитры
+    const thr = clamp(+o.outlineThr || 25, 5, 80), src = Int16Array.from(grid);
+    const dE = (a, b) => { const p = pal[a].lab, q = pal[b].lab; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+    // граница: сосед справа/снизу заметно отличается → контур ставим на более тёмную из двух клеток (линия в 1 блок)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, a = src[i];
+      for (const j of [x + 1 < W ? i + 1 : -1, y + 1 < H ? i + W : -1]) {
+        if (j < 0) continue; const b = src[j];
+        if (a !== b && dE(a, b) > thr) { if (pal[a].lab[0] <= pal[b].lab[0]) grid[i] = oi; else grid[j] = oi; }
+      }
+    }
+  }
+  return compact(grid, pal);
+}
 function countGrid(grid, k) { const c = new Int32Array(k); for (let i = 0; i < grid.length; i++) c[grid[i]]++; return c; }
 function compact(grid, pal) {
   const cnt = countGrid(grid, pal.length), map = new Int16Array(pal.length).fill(-1), np = [];
@@ -634,6 +779,8 @@ function compute() {
   lastWH = W + 'x' + H;
   const { px, src } = sampleImage(img, W, H, S.image);
   adjust(px, S.adjust);
+  if (S.color.grayscale) toGray(px);
+  if (S.pix.on) pixPre(px, W, H, S.pix);
   let pal;
   if (S.color.mode === 'auto') {
     const wood = S.color.includeWood, K = clamp(S.color.autoColors, 2, 40);
@@ -655,6 +802,7 @@ function compute() {
       ({ grid, pal } = compact(grid, pal));
     }
   }
+  if (S.pix.on) ({ grid, pal } = pixPost(grid, pal, W, H, S.pix));
   base = { W, H, colors: pal, grid, src, px };
   base.rot = computeRot(px, W, H, pal, grid, S.rot);
   finalize();
@@ -720,11 +868,90 @@ function grainTiles() {   // процедурные волокна сосны: [
   }
   return (grainCache = tiles);
 }
+/* ---------- Рамка и основа доски ----------
+   c — основной цвет, grain — волокна дерева, metal — металлический блеск. */
+const FRAMES = {
+  none:   { name: 'Без рамки' },
+  pine:   { name: 'Сосна', c: '#d6b07a', grain: 1 },
+  oak:    { name: 'Дуб', c: '#a97f4a', grain: 1 },
+  walnut: { name: 'Орех', c: '#5b3e27', grain: 1 },
+  wenge:  { name: 'Венге', c: '#33251c', grain: 1 },
+  black:  { name: 'Чёрная', c: '#1d1d1f' },
+  white:  { name: 'Белая', c: '#ebe7df' },
+  gold:   { name: 'Золото', c: '#c9a24a', metal: 1 },
+  silver: { name: 'Серебро', c: '#b9bdc3', metal: 1 },
+};
+const BASES = {
+  pine:    { name: 'Сосна', c: '#dcc08f', grain: 1 },
+  plywood: { name: 'Фанера', c: '#e4cfa6', grain: 1 },
+  oak:     { name: 'Дуб', c: '#b28a55', grain: 1 },
+  walnut:  { name: 'Орех', c: '#6a4a30', grain: 1 },
+  black:   { name: 'Чёрная', c: '#202022' },
+  white:   { name: 'Белая', c: '#eeebe5' },
+  concrete:{ name: 'Бетон', c: '#8d8c88' },
+};
+function surroundMm() { const f = S.frame; return (f.style === 'none' ? 0 : Math.max(0, +f.widthMm || 0)) + Math.max(0, +f.baseMm || 0); }
+function surroundPx(cell) { return Math.max(3, Math.round(surroundMm() * cell / Math.max(1, S.board.cubeMm || 20))); }
+function tint(hex, f) { const [r, g, b] = hexToRgb(hex), k = f >= 1 ? v => v + (255 - v) * (f - 1) : v => v * f; return `rgb(${k(r) | 0},${k(g) | 0},${k(b) | 0})`; }
+// волокна: полосы вдоль оси (horiz=true — горизонтальные) в прямоугольнике, детерминированно
+function grainLines(ctx, x, y, w, h, horiz, seed, dark) {
+  let sd = seed * 7919 + 17; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const len = horiz ? h : w, n = Math.max(3, Math.round(len / 3));
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  for (let k = 0; k < n; k++) {
+    const t = rnd() * len, lw = 0.4 + rnd() * 1.4, a = 0.05 + rnd() * (dark ? 0.12 : 0.18), wob = (rnd() - 0.5) * len * 0.06;
+    ctx.strokeStyle = dark ? `rgba(255,240,220,${a * 0.5})` : `rgba(60,35,15,${a})`; ctx.lineWidth = lw; ctx.beginPath();
+    if (horiz) { ctx.moveTo(x, y + t); ctx.bezierCurveTo(x + w * 0.3, y + t + wob, x + w * 0.7, y + t - wob, x + w, y + t); }
+    else { ctx.moveTo(x + t, y); ctx.bezierCurveTo(x + t + wob, y + h * 0.3, x + t - wob, y + h * 0.7, x + t, y + h); }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function lum(hex) { const [r, g, b] = hexToRgb(hex); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; }
+// фон вокруг блоков: рамка (скошенный багет, свет сверху-слева) + основа (поле) + тень от рамки
+function drawSurround(ctx, tw, th, cell) {
+  const B = Math.max(1, S.board.cubeMm || 20), sc = cell / B, f = S.frame, F = FRAMES[f.style] || FRAMES.walnut, Bs = BASES[f.base] || BASES.pine;
+  const fw = F.c ? Math.round(Math.max(0, +f.widthMm || 0) * sc) : 0;
+  // основа на всю внутреннюю область
+  ctx.fillStyle = Bs.c; ctx.fillRect(0, 0, tw, th);
+  if (Bs.grain && cell >= 4) grainLines(ctx, fw, fw, tw - 2 * fw, th - 2 * fw, true, 3, lum(Bs.c) < 0.35);
+  if (!fw) return;
+  // тень рамки на основу
+  const sh = Math.max(2, cell * 0.35);
+  for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, fw, 0, fw + sh, fw, fw, tw - 2 * fw, sh], [fw, 0, fw + sh, 0, fw, fw, sh, th - 2 * fw]]) {
+    const gr = ctx.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gr; ctx.fillRect(rx, ry, rw, rh);
+  }
+  // четыре стороны-трапеции с усовыми стыками
+  const sides = [
+    { pts: [[0, 0], [tw, 0], [tw - fw, fw], [fw, fw]], f: 1.18, horiz: true, box: [0, 0, tw, fw], g: [0, 0, 0, fw] },
+    { pts: [[0, 0], [fw, fw], [fw, th - fw], [0, th]], f: 1.06, horiz: false, box: [0, 0, fw, th], g: [0, 0, fw, 0] },
+    { pts: [[tw, 0], [tw, th], [tw - fw, th - fw], [tw - fw, fw]], f: 0.8, horiz: false, box: [tw - fw, 0, fw, th], g: [tw, 0, tw - fw, 0] },
+    { pts: [[0, th], [fw, th - fw], [tw - fw, th - fw], [tw, th]], f: 0.68, horiz: true, box: [0, th - fw, tw, fw], g: [0, th, 0, th - fw] },
+  ];
+  sides.forEach((sd, k) => {
+    ctx.save(); ctx.beginPath(); sd.pts.forEach(([x, y], j) => j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.clip();
+    if (F.metal) {   // блеск поперёк профиля
+      const gr = ctx.createLinearGradient(...sd.g);
+      gr.addColorStop(0, tint(F.c, sd.f * 0.75)); gr.addColorStop(0.35, tint(F.c, sd.f * 1.25)); gr.addColorStop(0.6, tint(F.c, sd.f * 0.9)); gr.addColorStop(1, tint(F.c, sd.f * 0.6));
+      ctx.fillStyle = gr;
+    } else {         // профиль: светлее к внешнему краю
+      const gr = ctx.createLinearGradient(...sd.g); gr.addColorStop(0, tint(F.c, sd.f * 1.05)); gr.addColorStop(1, tint(F.c, sd.f * 0.88)); ctx.fillStyle = gr;
+    }
+    ctx.fillRect(0, 0, tw, th);
+    if (F.grain) grainLines(ctx, ...sd.box, sd.horiz, 11 + k, lum(F.c) < 0.3);
+    ctx.restore();
+  });
+  // кромки: внешняя и внутренняя (фальц)
+  ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.strokeRect(0.5, 0.5, tw - 1, th - 1);
+  ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.strokeRect(fw - 0.5, fw - 0.5, tw - 2 * fw + 1, th - 2 * fw + 1);
+  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.moveTo(1, th - 1); ctx.lineTo(1, 1); ctx.lineTo(tw - 1, 1); ctx.stroke();
+}
 function renderModel(ctx, R, o) {
   const { cell, margin } = o, dpr = o.dpr || 1, { W, H, grid, colors, rot } = R, G = modelGeom(cell), { s, kx, ky, Hh, Hl, B } = G;
   const ox = margin, oy = margin + G.extraY, tw = W * cell + 2 * margin + G.extraX, th = H * cell + 2 * margin + G.extraY;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = '#5b3e27'; ctx.fillRect(0, 0, tw, th);
+  drawSurround(ctx, tw, th, cell);
   const P = (px, py, z) => [ox + px * cell + z * s * kx, oy + py * cell - z * s * ky];
   // высоты углов [СЗ, СВ, ЮЗ, ЮВ] для каждого поворота (где высокая сторона: 0 сверху, 1 справа, 2 снизу, 3 слева)
   const CH = [[Hh, Hh, Hl, Hl], [Hl, Hh, Hl, Hh], [Hl, Hl, Hh, Hh], [Hh, Hl, Hh, Hl]];
@@ -761,8 +988,7 @@ function renderTo(ctx, R, o) {
   const { cell, margin, view } = o, { W, H, grid, colors } = R, gw = W * cell, gh = H * cell;
   const tw = gw + margin * 2, th = gh + margin * 2, hl = o.highlight ? colors.findIndex(c => c.id === o.highlight) : -1;
   if (view === 'cubes') {
-    ctx.fillStyle = '#5b3e27'; ctx.fillRect(0, 0, tw, th);
-    ctx.fillStyle = '#3a2717'; ctx.fillRect(margin - 1, margin - 1, gw + 2, gh + 2);
+    drawSurround(ctx, tw, th, cell);
     // Блоки вплотную, верх скошен. Свет сверху: градиент от высокой стороны (светлее) к низкой (темнее),
     // плюс общий тон грани в зависимости от того, смотрит ли скос к свету.
     const gap = cell >= 10 ? 1 : 0, s = cell - gap, rot = R.rot;
@@ -787,9 +1013,10 @@ function renderTo(ctx, R, o) {
       }
     }
   } else {
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, tw, th);
+    if (view === 'pixel') ctx.clearRect(0, 0, tw, th); else { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, tw, th); }
     if (view === 'original') ctx.drawImage(R.src, margin, margin, gw, gh);
-    else for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { ctx.fillStyle = colors[grid[y * W + x]].hex; ctx.fillRect(margin + x * cell, margin + y * cell, cell, cell); }
+    else { const ov = view === 'pixel' ? 0.6 : 0;   // в «Пикселях» клетки чуть перекрываются — без швов сглаживания
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { ctx.fillStyle = colors[grid[y * W + x]].hex; ctx.fillRect(margin + x * cell, margin + y * cell, cell + (x < W - 1 ? ov : 0), cell + (y < H - 1 ? ov : 0)); } }
     if (view === 'scheme' && cell >= 5 && R.rot) {   // жирная черта = высокая сторона блока
       const t = Math.max(2, Math.round(cell * 0.15));
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -802,6 +1029,8 @@ function renderTo(ctx, R, o) {
       ctx.font = `600 ${Math.floor(cell * (cell >= 18 ? 0.45 : 0.5))}px system-ui,Segoe UI,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = colors[grid[y * W + x]]; ctx.fillStyle = textOn(c); ctx.fillText(c.sym, margin + x * cell + cell / 2, margin + y * cell + cell / 2 + 0.5); }
     }
+    if (view === 'pixel') { /* чистый пиксель-арт: без сетки и подписей */ }
+    else {
     if (cell >= 4) {
       ctx.beginPath();
       for (let x = 0; x <= W; x++) if (x % 10) { ctx.moveTo(margin + x * cell + .5, margin); ctx.lineTo(margin + x * cell + .5, margin + gh); }
@@ -819,6 +1048,7 @@ function renderTo(ctx, R, o) {
       for (let x = 0; x < W; x++) if (x === 0 || (x + 1) % step === 0) { ctx.fillText(x + 1, margin + x * cell + cell / 2, margin / 2); ctx.fillText(x + 1, margin + x * cell + cell / 2, margin + gh + margin / 2); }
       for (let y = 0; y < H; y++) if (y === 0 || (y + 1) % step === 0) { ctx.fillText(y + 1, margin / 2, margin + y * cell + cell / 2); ctx.fillText(y + 1, margin + gw + margin / 2, margin + y * cell + cell / 2); }
     }
+    }
   }
   if (hl >= 0) {   // подсветка выбранного цвета
     ctx.fillStyle = view === 'cubes' ? 'rgba(40,28,18,.78)' : 'rgba(255,255,255,.82)';
@@ -829,9 +1059,11 @@ function draw() {
   const cv = $('#cv'), st = $('#stage');
   if (!result) { cv.style.display = 'none'; $('#empty').style.display = ''; ui.geom = null; return; }
   cv.style.display = ''; $('#empty').style.display = 'none';
-  const { W, H } = result, margin = ui.view === 'cubes' ? 14 : 26;
-  const g0 = ui.view === 'cubes' ? modelGeom(10) : { perCellX: 0, perCellY: 0 };   // доля «выступа» на клетку
-  const cell = ui.zoom > 0 ? ui.zoom : Math.max(2, Math.floor(Math.min((st.clientWidth - 2 * margin - 24) / (W + g0.perCellX), (st.clientHeight - 2 * margin - 24) / (H + g0.perCellY))));
+  const { W, H } = result, cubes = ui.view === 'cubes', fm = cubes ? surroundMm() / Math.max(1, S.board.cubeMm || 20) : 0;   // рамка+поле в долях блока
+  const m0 = cubes ? 4 : ui.view === 'pixel' ? 6 : 26;
+  const g0 = cubes ? modelGeom(10) : { perCellX: 0, perCellY: 0 };   // доля «выступа» на клетку
+  const cell = ui.zoom > 0 ? ui.zoom : Math.max(2, Math.floor(Math.min((st.clientWidth - 2 * m0 - 24) / (W + g0.perCellX + 2 * fm), (st.clientHeight - 2 * m0 - 24) / (H + g0.perCellY + 2 * fm))));
+  const margin = cubes ? surroundPx(cell) : m0;
   const G = isModel(ui.view, cell) ? modelGeom(cell) : null;
   const w = Math.ceil(W * cell + 2 * margin + (G ? G.extraX : 0)), h = Math.ceil(H * cell + 2 * margin + (G ? G.extraY : 0)), dpr = window.devicePixelRatio || 1;
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -904,7 +1136,7 @@ function updatePrintInfo() {
     (L.fits ? '' : '<br><b style="color:#b3261e">Блок крупнее листа — выберите A3 или меньший блок.</b>');
 }
 function setStatus(t) { $('#status').textContent = t; }
-function refreshAll() { draw(); renderLegend(); renderBrushBar(); updateBoardInfo(); updatePrintInfo(); }
+function refreshAll() { if (!$('#pixModal').hidden) drawPixCompare(); draw(); renderLegend(); renderBrushBar(); updateBoardInfo(); updatePrintInfo(); }
 
 /* ===================== печать трафарета 1:1 ===================== */
 const rowLetter = i => { let s = ''; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; };
@@ -957,13 +1189,13 @@ async function doPrint() {
 
 /* ===================== экспорт ===================== */
 function exportCanvas(view, want) {
-  const R = result, cell = Math.max(2, Math.min(want, Math.floor(6000 / Math.max(R.W, R.H)))), margin = view === 'cubes' ? Math.round(cell * 0.6) : Math.max(22, Math.round(cell * 1.2));
+  const R = result, cell = Math.max(2, Math.min(want, Math.floor(6000 / Math.max(R.W, R.H)))), margin = view === 'cubes' ? surroundPx(cell) : view === 'pixel' ? 0 : Math.max(22, Math.round(cell * 1.2));
   const G = isModel(view, cell) ? modelGeom(cell) : null;
   const c = document.createElement('canvas'); c.width = Math.ceil(R.W * cell + 2 * margin + (G ? G.extraX : 0)); c.height = Math.ceil(R.H * cell + 2 * margin + (G ? G.extraY : 0));
   renderTo(c.getContext('2d'), R, { cell, margin, view, highlight: null, dpr: 1 });
   return c;
 }
-function exportPng(view) { if (!result) return; exportCanvas(view, view === 'cubes' ? 24 : 30).toBlob(b => download(`${baseName()}_${view === 'cubes' ? 'kubiki' : 'shema'}.png`, b)); }
+function exportPng(view) { if (!result) return; exportCanvas(view, view === 'cubes' ? 24 : view === 'pixel' ? 16 : 30).toBlob(b => download(`${baseName()}_${{ cubes: 'bloki', pixel: 'pixel-art' }[view] || 'shema'}.png`, b)); }
 function exportCsv() {
   if (!result) return; const R = result; let s = '﻿';
   for (let y = 0; y < R.H; y++) { const row = []; for (let x = 0; x < R.W; x++) { const i = y * R.W + x; row.push(R.colors[R.grid[i]].sym + ROT_ARROWS[R.rot[i]]); } s += row.join(';') + '\r\n'; }
@@ -1014,6 +1246,121 @@ function setImage(url, name, opt = {}) {
   im.onerror = () => alert('Не удалось открыть изображение. Поддерживаются JPG, PNG, WEBP, GIF, BMP.');
   im.src = url;
 }
+/* ===================== галерея рамок и основ ===================== */
+let frameTab = 'style';
+function fillFrameSelects() {
+  $('#selFrame').innerHTML = Object.entries(FRAMES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+  $('#selBase').innerHTML = Object.entries(BASES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+}
+function drawFrameGallery() {
+  const grid = $('#frameGrid'); grid.innerHTML = '';
+  if (!result) { grid.innerHTML = '<p class="hint">Сначала загрузите фото.</p>'; return; }
+  const R = result, list = frameTab === 'style' ? FRAMES : BASES, cur = S.frame[frameTab], saved = clone(S.frame);
+  const B = Math.max(1, S.board.cubeMm || 20), dpr = window.devicePixelRatio || 1;
+  for (const [key, v] of Object.entries(list)) {
+    S.frame[frameTab] = key;
+    if (frameTab === 'base' && !(S.frame.baseMm > 0)) S.frame.baseMm = 20;   // чтобы основу было видно
+    const G = modelGeom(10), fm = surroundMm() / B;
+    const cell = Math.max(2, Math.min(230 / (R.W + G.perCellX + 2 * fm), 200 / (R.H + G.perCellY + 2 * fm)));
+    const Gc = isModel('cubes', cell) ? modelGeom(cell) : null, margin = surroundPx(cell);
+    const w = Math.ceil(R.W * cell + 2 * margin + (Gc ? Gc.extraX : 0)), h = Math.ceil(R.H * cell + 2 * margin + (Gc ? Gc.extraY : 0));
+    const c = document.createElement('canvas'); c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px';
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    renderTo(g, R, { cell, margin, view: 'cubes', highlight: null, dpr });
+    const fig = document.createElement('figure'); fig.className = key === cur ? 'on' : '';
+    fig.append(c); const cap = document.createElement('figcaption'); cap.textContent = v.name; fig.append(cap);
+    fig.onclick = () => {
+      S.frame[frameTab] = key;
+      if (frameTab === 'base' && !(S.frame.baseMm > 0)) S.frame.baseMm = 20;
+      saveState(); syncInputs(); draw(); $$('#frameGrid figure').forEach(f => f.classList.toggle('on', f === fig));
+    };
+    grid.append(fig);
+    S.frame = clone(saved);
+  }
+}
+function openFrames() {
+  if (ui.view !== 'cubes') $('#viewSeg button[data-view="cubes"]').click();
+  $('#frameModal').hidden = false; drawFrameGallery();
+}
+function bindFrames() {
+  $('#btnFrames').onclick = $('#btnFrames2').onclick = openFrames;
+  $$('#frameTab button').forEach(b => b.onclick = () => { frameTab = b.dataset.tab; $$('#frameTab button').forEach(x => x.classList.toggle('on', x === b)); drawFrameGallery(); });
+  $('#frameOk').onclick = () => { $('#frameModal').hidden = true; };
+  $('#frameModal').addEventListener('pointerdown', e => { if (e.target.id === 'frameModal') $('#frameModal').hidden = true; });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#frameModal').hidden) $('#frameModal').hidden = true; });
+  $$('#frameModal input[data-k]').forEach(el => el.addEventListener('input', () => setTimeout(drawFrameGallery, 0)));
+}
+
+/* ===================== окно пиксель-арта «До / После» ===================== */
+let pixSnap = null;
+const PIX_KEYS = ['pix', 'board.cols', 'board.rows', 'color.autoColors'];
+function openPix() {
+  pixSnap = Object.fromEntries(PIX_KEYS.map(k => [k, clone(getP(S, k))]));
+  pixSnap.wasOn = pixSnap.pix.on;
+  if (!S.pix.on) { S.pix.on = true; saveState(); }
+  syncInputs(); $('#pixModal').hidden = false; compute();
+}
+function closePix(ok) {
+  if ($('#pixModal').hidden) return;
+  $('#pixModal').hidden = true;
+  if (!ok && pixSnap) {   // отмена — возвращаем всё как было, включая галочку
+    const snap = pixSnap; PIX_KEYS.forEach(k => setP(S, k, clone(snap[k]))); S.pix.on = snap.wasOn;
+    saveState(); syncInputs(); compute();
+  }
+  pixSnap = null;
+}
+function drawPixCompare() {
+  const R = result; if (!R || !base) return;
+  const box = $('#pixModal .pix-compare'), maxW = Math.max(120, (box.clientWidth - 40) / 2), maxH = Math.max(120, window.innerHeight * 0.55);
+  const cell = Math.max(1, Math.min(maxW / R.W, maxH / R.H)), w = Math.round(R.W * cell), h = Math.round(R.H * cell), dpr = window.devicePixelRatio || 1;
+  for (const [id, fn] of [['#pixBefore', g => { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(base.src, 0, 0, w, h); }],
+                          ['#pixAfter', g => renderTo(g, R, { cell, margin: 0, view: 'pixel' })]]) {
+    const c = $(id); c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px';
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); fn(g);
+  }
+  $('#pixInfo').textContent = `${R.W}×${R.H} блоков · ${R.colors.length} цв.`;
+}
+function bindPix() {
+  $('#pixOn').addEventListener('change', e => { if (e.target.checked) { S.pix.on = false; openPix(); } });   // включение → окно
+  $('#btnPix').onclick = openPix;
+  $('#pixOk').onclick = () => closePix(true);
+  $('#pixCancel').onclick = () => closePix(false);
+  $('#pixReset').onclick = () => { S.pix = { ...clone(CONFIG.defaults.pix), on: true }; saveState(); syncInputs(); compute(); };
+  $('#pixModal').addEventListener('pointerdown', e => { if (e.target.id === 'pixModal') closePix(false); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#pixModal').hidden) { e.preventDefault(); closePix(false); } });
+  window.addEventListener('resize', () => { if (!$('#pixModal').hidden) drawPixCompare(); });
+}
+
+/* ===================== вставка из буфера (Ctrl+V) с подтверждением ===================== */
+let pendingPaste = null;
+function bindPaste() {
+  window.addEventListener('paste', e => {
+    if (!$('#cropModal').hidden) return;
+    const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/'));
+    if (!f) return;
+    e.preventDefault();
+    if (pendingPaste) URL.revokeObjectURL(pendingPaste.url);
+    pendingPaste = { file: f, url: URL.createObjectURL(f) };
+    const im = $('#pasteImg'); im.src = pendingPaste.url;
+    im.onload = () => { $('#pasteInfo').textContent = `${im.naturalWidth}×${im.naturalHeight} px`; };
+    $('#pasteQ').textContent = img ? 'Заменить текущее фото этим?' : 'Вставить это фото?';
+    $('#pasteModal').hidden = false; $('#pasteOk').focus();
+  });
+  const close = ok => {
+    if (!pendingPaste) return;
+    const { file, url } = pendingPaste; pendingPaste = null; $('#pasteModal').hidden = true;
+    if (ok) loadFile(new File([file], 'Фото из буфера.' + (file.type.split('/')[1] || 'png'), { type: file.type }));
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  $('#pasteOk').onclick = () => close(true);
+  $('#pasteCancel').onclick = () => close(false);
+  $('#pasteModal').addEventListener('pointerdown', e => { if (e.target.id === 'pasteModal') close(false); });
+  window.addEventListener('keydown', e => {
+    if ($('#pasteModal').hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(false); }
+    else if (e.key === 'Enter') { e.preventDefault(); close(true); }
+  });
+}
 function loadFile(file) {
   if (!file || !file.type.startsWith('image/')) { alert('Это не изображение.'); return; }
   const fr = new FileReader();
@@ -1048,6 +1395,9 @@ function updateVisibility() {
   $$('[data-show]').forEach(el => { el.style.display = el.dataset.show === S.color.mode ? '' : 'none'; });
   $$('[data-showdither]').forEach(el => { el.style.display = S.color.dither === 'fs' ? '' : 'none'; });
   $$('[data-showwood]').forEach(el => { el.style.display = S.color.mode === 'auto' && S.color.includeWood ? '' : 'none'; });
+  $$('[data-showframew]').forEach(el => { el.style.display = S.frame.style !== 'none' ? '' : 'none'; });
+  $$('[data-showpix]').forEach(el => { el.style.display = S.pix.on ? '' : 'none'; });
+  $$('[data-showoutline]').forEach(el => { el.style.display = S.pix.outline !== 'none' ? '' : 'none'; });
   $$('[data-showrandom]').forEach(el => { el.style.display = S.rot.mode === 'random' || S.rot.randomness > 0 ? '' : 'none'; });
   $$('[data-showrot]').forEach(el => { el.style.display = el.dataset.showrot.split(' ').includes(S.rot.mode) ? '' : 'none'; });
 }
@@ -1074,7 +1424,7 @@ function bindInputs() {
       updateOutputs(); updateVisibility();
       if (k.startsWith('print.')) { updatePrintInfo(); return; }
       if (k === 'board.cubeMm') { updateBoardInfo(); renderLegend(); updatePrintInfo(); draw(); return; }
-      if (k.startsWith('block.')) { draw(); return; }   // модель блока влияет только на превью
+      if (k.startsWith('block.') || k.startsWith('frame.')) { draw(); return; }   // модель блока и рамка влияют только на превью
       if (k === 'board.cols' || k === 'board.lockAspect') applyAspect('cols');
       if (k === 'board.rows') applyAspect('rows');
       if (k.startsWith('board.')) updateBoardInfo();
@@ -1252,14 +1602,14 @@ function bindSections() {
 /* ===================== тема ===================== */
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
-  try { localStorage.setItem('kalo.theme', t); } catch (e) {}
+  try { localStorage.setItem('kalo.theme.v2', t); } catch (e) {}
   $('#btnTheme').textContent = t === 'dark' ? '☀️' : '🌙';
   $('#btnTheme').title = t === 'dark' ? 'Светлая тема' : 'Тёмная тема';
 }
 
 /* ===================== запуск ===================== */
 function init() {
-  loadState(); syncInputs(); bindInputs(); renderPalette(); bindCanvas(); bindCrop(); bindSections();
+  fillFrameSelects(); loadState(); syncInputs(); bindInputs(); renderPalette(); bindCanvas(); bindCrop(); bindSections();
   setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   $('#btnShuffle').onclick = () => { S.rot.seed = ((S.rot.seed | 0) % 1000000) + 1; saveState(); compute(); };
   $('#btnTheme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
@@ -1268,7 +1618,9 @@ function init() {
   ['dragenter', 'dragover'].forEach(t => window.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(t => window.addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || e.target === document.documentElement) drop.classList.remove('over'); }));
   window.addEventListener('drop', e => { const f = e.dataTransfer?.files?.[0]; if (f) loadFile(f); });
-  window.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) loadFile(f); });
+  bindPaste();
+  bindPix();
+  bindFrames();
   $('#printSec').hidden = !CONFIG.features.print;
   $('#btnAdjReset').onclick = () => { S.adjust = clone(CONFIG.defaults.adjust); saveState(); syncInputs(); compute(); };
   $$('#viewSeg button').forEach(b => b.onclick = () => { ui.view = b.dataset.view; $$('#viewSeg button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
@@ -1295,6 +1647,7 @@ function init() {
   $('#btnPrint').onclick = doPrint;
   $('#expCubes').onclick = () => exportPng('cubes');
   $('#expScheme').onclick = () => exportPng('scheme');
+  $('#expPixel').onclick = () => exportPng('pixel');
   $('#expCsv').onclick = exportCsv;
   $('#expJson').onclick = exportJson;
   $('#btnSaveProj').onclick = saveProject;
